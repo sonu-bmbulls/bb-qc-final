@@ -13,7 +13,9 @@ Runs on the editor's own computer (Windows or Mac), so downloads are as fast as 
 
 **New version:** bump `VERSION` in `app.py`.
 
-Bundled in `bin/` at build time: `yt-dlp.exe` (self-updates on every launch), `ffmpeg.exe`,
+yt-dlp runs inside the app (`app --run-yt-dlp ...`) and updates itself on launch by downloading the official
+yt-dlp zip into the user data folder, so no separate unsigned yt-dlp program ever runs.
+Bundled in `bin/` at build time: `ffmpeg.exe`,
 `ffprobe.exe` (yt-dlp FFmpeg-Builds, GPL), `deno.exe` (JS runtime YouTube needs since Nov 2025).
 
 Run from source on any OS: `python app.py` (needs yt-dlp, ffmpeg, ffprobe on PATH or in `bin/`).

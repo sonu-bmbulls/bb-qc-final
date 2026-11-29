@@ -64,7 +64,7 @@ jobs:
           echo "$S"
           echo "--- quarantine left on bundled tools (should be none):"
           xattr -lr "$APP/Contents/MacOS/bin" | grep quarantine || echo "none"
-          for t in yt-dlp ffmpeg ffprobe deno; do
-            echo "--- $t"; "$APP/Contents/MacOS/bin/$t" --version 2>&1 | head -1 || "$APP/Contents/MacOS/bin/$t" -version 2>&1 | head -1
-          done
+          echo "--- built-in yt-dlp: $("$APP/Contents/MacOS/BB YT Downloader" --run-yt-dlp --version 2>&1 | tail -1)"
+          for t in ffmpeg ffprobe; do echo "--- $t: $("$APP/Contents/MacOS/bin/$t" -version 2>&1 | head -1)"; done
+          echo "--- deno: $("$APP/Contents/MacOS/bin/deno" --version 2>&1 | head -1)"
           kill $PID || true

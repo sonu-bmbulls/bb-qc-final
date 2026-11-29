@@ -6,8 +6,11 @@ How it works
 * A tiny web server runs on 127.0.0.1 (never reachable from outside the PC).
 * The UI (ui.html) opens in its own window, so it looks like a normal program:
   Windows → an Edge "app" window;  Mac → a native window (pywebview / WebKit).
-* All heavy work runs on the editor's own PC with the bundled tools in ./bin:
-    yt-dlp   – fetches from YouTube (self-updates on every launch)
+* YouTube downloading is yt-dlp running INSIDE this app (`app --run-yt-dlp …`),
+  not a separate yt-dlp.exe. That keeps every program the editor runs signable
+  by us (Windows Smart App Control / macOS Gatekeeper). The app updates yt-dlp
+  on every launch by fetching the official yt-dlp zip into the user's data folder.
+* Other heavy work uses the bundled tools in ./bin:
     ffmpeg   – merges / cuts / converts
     ffprobe  – reads codecs
     deno     – JS runtime yt-dlp needs for YouTube since Nov 2025
@@ -27,7 +30,9 @@ import sys
 import threading
 import time
 import traceback
+import ssl
 import urllib.request
+import zipfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -73,6 +78,7 @@ def data_dir():
 
 
 SETTINGS_FILE = os.path.join(data_dir(), "yt-downloader.json")
+ENGINE_ZIP = os.path.join(data_dir(), "engine", "yt-dlp.zip")   # auto-updated yt-dlp
 LOG_FILE = os.path.join(data_dir(), "yt-downloader.log")
 
 
@@ -179,8 +185,15 @@ def kill_tree(proc):
         pass
 
 
+def self_cmd():
+    """Command that starts this same app (the signed .exe / .app, or app.py in dev)."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable, os.path.abspath(__file__)]
+
+
 def ytdlp_base():
-    args = [tool("yt-dlp"), "--no-colors", "--no-playlist", "--encoding", "utf-8"]
+    args = self_cmd() + ["--run-yt-dlp", "--no-colors", "--no-playlist", "--encoding", "utf-8"]
     deno = tool("deno")
     if os.path.exists(deno):
         args += ["--js-runtimes", f"deno:{deno}"]
@@ -253,19 +266,109 @@ STATE = {"update": "checking", "ytdlp_version": "", "encoder": "libx264"}
 UPDATE_DONE = threading.Event()
 
 
-def update_ytdlp():
+def ssl_context():
     try:
-        if os.path.exists(os.path.join(BIN, "yt-dlp" + (".exe" if IS_WIN else ""))):
-            code, out, err = run([tool("yt-dlp"), "-U"], timeout=120)
-            log("yt-dlp -U", code, (out + err).strip()[-400:])
-        code, out, _ = run([tool("yt-dlp"), "--version"], timeout=30)
-        STATE["ytdlp_version"] = out.strip()
-        STATE["update"] = "ok" if code == 0 else "failed"
+        import certifi  # bundled: frozen Python on Mac has no system certificates
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+def _ver(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or ""))
+
+
+def engine_version():
+    code, out, err = run(self_cmd() + ["--run-yt-dlp", "--version"], timeout=60)
+    v = out.strip().splitlines()[-1] if out.strip() else ""
+    return v if code == 0 and _ver(v) else ""
+
+
+def _sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _get(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": APP_NAME})
+    return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
+
+
+YTDLP_LATEST = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"
+
+
+def update_engine():
+    """Keep yt-dlp fresh (YouTube changes often). Reads yt-dlp's tiny checksum
+    file; only when it changed does it download the official yt-dlp zip (Python
+    code, not a program) and switch to it if it is newer and works."""
+    try:
+        current = engine_version()
+        with _get(YTDLP_LATEST + "SHA2-256SUMS", timeout=20) as r:
+            sums = r.read().decode("utf-8", "replace")
+        m = re.search(r"^([0-9a-f]{64})\s+\*?yt-dlp$", sums, re.M)
+        latest_sha = m.group(1) if m else ""
+        have_sha = _sha256(ENGINE_ZIP) if os.path.isfile(ENGINE_ZIP) else ""
+        log("engine", current, "latest sha", latest_sha[:12], "have", have_sha[:12])
+        if latest_sha and latest_sha != have_sha:
+            os.makedirs(os.path.dirname(ENGINE_ZIP), exist_ok=True)
+            tmp = ENGINE_ZIP + ".download"
+            with _get(YTDLP_LATEST + "yt-dlp", timeout=180) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f)
+            if _sha256(tmp) != latest_sha:
+                raise RuntimeError("engine download corrupted")
+            with zipfile.ZipFile(tmp) as z:
+                vm = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", z.read("yt_dlp/version.py").decode())
+            new_ver = vm.group(1) if vm else ""
+            if _ver(new_ver) >= _ver(current):
+                backup = ENGINE_ZIP + ".old"
+                if os.path.exists(ENGINE_ZIP):
+                    os.replace(ENGINE_ZIP, backup)
+                os.replace(tmp, ENGINE_ZIP)
+                ok = engine_version()
+                if ok:
+                    current = ok
+                    _rm(backup)
+                else:                                    # broken update → roll back
+                    log("new engine failed, rolling back")
+                    _rm(ENGINE_ZIP)
+                    if os.path.exists(backup):
+                        os.replace(backup, ENGINE_ZIP)
+            else:
+                _rm(tmp)
+        STATE["ytdlp_version"] = current
+        STATE["update"] = "ok" if current else "failed"
     except Exception as e:
-        log("update failed", e)
+        log("engine update failed", e)
+        STATE["ytdlp_version"] = STATE["ytdlp_version"] or engine_version()
         STATE["update"] = "failed"
     finally:
         UPDATE_DONE.set()
+
+
+def run_ytdlp_cli(args):
+    """`app --run-yt-dlp …` → behave exactly like the yt-dlp command line."""
+    for fd, name in ((1, "stdout"), (2, "stderr")):
+        if getattr(sys, name, None) is None:   # windowed builds start without streams
+            try:
+                setattr(sys, name, open(fd, "w", encoding="utf-8", errors="replace", buffering=1, closefd=False))
+            except OSError:
+                setattr(sys, name, open(os.devnull, "w"))
+    if os.path.isfile(ENGINE_ZIP):
+        sys.path.insert(0, ENGINE_ZIP)
+    try:
+        import yt_dlp
+    except Exception:
+        # updated copy unusable → fall back to the copy shipped inside the app
+        if ENGINE_ZIP in sys.path:
+            sys.path.remove(ENGINE_ZIP)
+        for m in [m for m in sys.modules if m.split(".")[0] in ("yt_dlp", "yt_dlp_ejs")]:
+            del sys.modules[m]
+        import yt_dlp
+    yt_dlp.main(args)
 
 
 def detect_encoder():
@@ -839,6 +942,8 @@ def make_server():
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--run-yt-dlp":
+        return run_ytdlp_cli(sys.argv[2:])
     log(f"--- {APP_NAME} {VERSION} starting; bin={BIN}")
     unquarantine_bin()
     if already_running(PORT):
@@ -847,7 +952,7 @@ def main():
     server = make_server()
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    threading.Thread(target=update_ytdlp, daemon=True).start()
+    threading.Thread(target=update_engine, daemon=True).start()
     threading.Thread(target=detect_encoder, daemon=True).start()
     url = f"http://127.0.0.1:{port}/"
     if "--no-window" in sys.argv:
