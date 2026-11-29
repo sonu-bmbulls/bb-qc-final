@@ -1,0 +1,70 @@
+name: Mac Gatekeeper check (what an editor's Mac will say)
+
+# Downloads the published .dmg exactly like a browser would (with Apple's
+# "downloaded from the internet" quarantine flag), installs it the way an editor
+# does, and asks macOS's own Gatekeeper what it will do when the app is opened.
+
+on:
+  push:
+    branches: [main, studio-v2]
+    paths:
+      - ".github/workflows/mac-gatekeeper-check.yml"
+  workflow_run:
+    workflows: ["Build BB YT Downloader (Windows + Mac)"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - name: Download the .dmg like a browser
+        run: |
+          sw_vers
+          curl -fsSL -o /tmp/BB.dmg \
+            "https://github.com/sonu-bmbulls/bb-qc-final/releases/download/yt-downloader/BB-YT-Downloader-Mac.dmg"
+          # Browsers stamp downloads with this flag; Gatekeeper only checks flagged apps.
+          xattr -w com.apple.quarantine "0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)" /tmp/BB.dmg
+          xattr -l /tmp/BB.dmg
+
+      - name: Install it like an editor (open dmg, drag to Applications)
+        run: |
+          MNT=$(hdiutil attach -nobrowse -readonly /tmp/BB.dmg | tail -1 | awk -F'\t' '{print $NF}')
+          echo "mounted at $MNT"; ls -la "$MNT"
+          rm -rf "/Applications/BB YT Downloader.app"
+          ditto "$MNT/BB YT Downloader.app" "/Applications/BB YT Downloader.app"
+          hdiutil detach "$MNT"
+          echo "--- quarantine flag on the installed app:"
+          xattr -l "/Applications/BB YT Downloader.app" || true
+
+      - name: Is the app intact? (a failure here = macOS says "damaged")
+        run: codesign --verify --deep --strict --verbose=2 "/Applications/BB YT Downloader.app"
+
+      - name: What Gatekeeper decides on first open
+        run: |
+          echo "=== spctl (Gatekeeper) ==="
+          spctl --assess --type execute --verbose=4 "/Applications/BB YT Downloader.app" 2>&1 || true
+          echo "=== syspolicy_check (Apple's distribution check) ==="
+          syspolicy_check distribution "/Applications/BB YT Downloader.app" 2>&1 || true
+          echo "=== signature details ==="
+          codesign -dvv "/Applications/BB YT Downloader.app" 2>&1 | grep -E "Signature|Authority|TeamIdentifier|flags" || true
+
+      - name: After "Open Anyway", do the bundled tools run?
+        run: |
+          APP="/Applications/BB YT Downloader.app"
+          # Simulate the user's approval, then launch exactly as the app does.
+          xattr -d com.apple.quarantine "$APP" 2>/dev/null || true
+          "$APP/Contents/MacOS/BB YT Downloader" --no-window &
+          PID=$!
+          for i in $(seq 1 40); do
+            S=$(curl -fs http://127.0.0.1:47821/api/state || true)
+            [[ "$S" == *'"update": "ok"'* || "$S" == *'"update": "failed"'* ]] && break
+            sleep 1
+          done
+          echo "$S"
+          echo "--- quarantine left on bundled tools (should be none):"
+          xattr -lr "$APP/Contents/MacOS/bin" | grep quarantine || echo "none"
+          for t in yt-dlp ffmpeg ffprobe deno; do
+            echo "--- $t"; "$APP/Contents/MacOS/bin/$t" --version 2>&1 | head -1 || "$APP/Contents/MacOS/bin/$t" -version 2>&1 | head -1
+          done
+          kill $PID || true
