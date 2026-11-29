@@ -3,15 +3,17 @@
 //
 // Two kinds of tools:
 //   kind: "web"      runs right here on the website (QC Check)
-//   kind: "desktop"  a Windows app the editor downloads once and runs on their
-//                    own PC (fast — no uploading to a server). Its page shows the
-//                    download button + kid-simple install steps (DesktopToolPage).
+//   kind: "desktop"  an app the editor downloads once and runs on their own
+//                    computer (fast — nothing is uploaded to a server). Its page
+//                    asks "Windows or Mac?" and shows the matching download and
+//                    picture-by-picture install steps (DesktopToolPage).
 //
 // To add a new desktop tool:
 //   1. Build it under desktop/<tool>/ (copy desktop/yt-downloader as a template)
-//      with its own GitHub Actions workflow publishing to release tag <tool>.
-//   2. Add one entry below with kind "desktop", a download URL and its steps.
-//   3. Done — the home card, the page and the #hash link come for free.
+//      with a GitHub Actions workflow that publishes to release tag <tool>.
+//   2. Add one entry below with kind "desktop" and its `downloads`
+//      (leave out `mac` or `windows` if that version doesn't exist yet).
+//   3. Done — home card, page, Windows/Mac install steps and #hash link come free.
 //
 // status: "live" (clickable) | "soon" (greyed out "Coming soon" card)
 // ═════════════════════════════════════════════════════════════════════════════
@@ -25,8 +27,7 @@ export const TOOLS = [
     stage: "dashboard",
     name: "QC Check",
     icon: "🎬",
-    desc: "Video upload karo — AI spelling, safe zone, audio aur music risk check karega.",
-    badge: "Website par",
+    desc: "Upload a video and AI checks spelling, safe zones, audio and music risk.",
     status: "live",
   },
   {
@@ -37,36 +38,48 @@ export const TOOLS = [
     appName: "BB YT Downloader",
     icon: "📥",
     image: "/tools/yt-downloader.png",
-    desc: "YouTube se 4K / 1080p video ya MP3. Sirf ek hissa (start–end time) bhi le sakte ho.",
-    badge: "Windows app",
+    desc: "Download YouTube videos in 4K / 1080p or as MP3. You can also grab just one part (start–end time).",
     status: "live",
-    downloadUrl: `${RELEASES}/yt-downloader/BB-YT-Downloader-Setup.exe`,
-    fileName: "BB-YT-Downloader-Setup.exe",
-    fileSize: "≈ 160 MB",
-    requirement: "Windows 10 ya Windows 11 wala computer / laptop",
+    downloads: {
+      windows: {
+        url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Setup.exe`,
+        fileName: "BB-YT-Downloader-Setup.exe",
+        size: "≈ 160 MB",
+        requirement: "Windows 10 or Windows 11",
+      },
+      mac: {
+        url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Mac.dmg`,
+        fileName: "BB-YT-Downloader-Mac.dmg",
+        size: "≈ 150 MB",
+        requirement: "Mac with an Apple chip (M1, M2, M3, M4 or newer)",
+      },
+    },
     features: [
-      { icon: "🎬", title: "4K tak video", text: "4K, 1080p ya 720p — jo chahiye wo chuno." },
-      { icon: "🎵", title: "MP3 audio", text: "Sirf gaana ya awaaz chahiye? Ek click mein MP3." },
-      { icon: "✂️", title: "Sirf ek hissa", text: "Start aur End time daalo, sirf utna hi download hoga." },
-      { icon: "🎞️", title: "Premiere-ready", text: "File seedha Premiere Pro mein khulti hai, koi convert nahi." },
-      { icon: "⚡", title: "Bahut fast", text: "Aapke apne computer par chalta hai, website se kaafi tez." },
-      { icon: "🔄", title: "Khud update", text: "Har baar kholne par apna YouTube engine khud update karta hai." },
+      { icon: "🎬", title: "Up to 4K video", text: "Pick 4K, 1080p or 720p." },
+      { icon: "🎵", title: "MP3 audio", text: "Only need the sound? One click for an MP3." },
+      { icon: "✂️", title: "Just one part", text: "Type a start and end time and only that part downloads." },
+      { icon: "🎞️", title: "Premiere-ready", text: "Files open straight in Premiere Pro. No converting." },
+      { icon: "⚡", title: "Really fast", text: "Runs on your own computer, much faster than a website." },
+      { icon: "🔄", title: "Updates itself", text: "Every time you open it, it updates its YouTube engine." },
     ],
     usage: [
-      { title: "Link copy karo", text: "YouTube par video kholo. Upar address bar mein link par click karke Ctrl + C dabao." },
-      { title: "App mein paste karo", text: "BB YT Downloader kholo. Pehle dabbe mein click karke Ctrl + V dabao. Video ki photo aur naam aa jayega." },
-      { title: "Video ya MP3 chuno", text: "Video chahiye toh 🎬 Video aur quality (4K / 1080p / 720p). Sirf awaaz chahiye toh 🎵 Sirf awaaz." },
-      { title: "Sirf ek hissa? (zaroori nahi)", text: "'Mujhe sirf ek hissa chahiye' ON karo aur time likho, jaise Start 1:20 aur End 2:45." },
-      { title: "Download dabao", text: "Bada laal button dabao. Ho jane par '📂 File dikhao' dabao, file wahi hogi." },
+      { title: "Copy the link", text: "Open the video on YouTube. Click the link in the address bar at the top and copy it (Ctrl + C on Windows, Cmd + C on Mac)." },
+      { title: "Paste it in the app", text: "Open BB YT Downloader. Click the first box and paste (Ctrl + V or Cmd + V). The video's picture and name will appear." },
+      { title: "Pick Video or MP3", text: "Want the video? Choose 🎬 Video and a quality (4K / 1080p / 720p). Only the sound? Choose 🎵 Audio only." },
+      { title: "Only one part? (optional)", text: "Turn on 'I only want a part' and type the times, for example Start 1:20 and End 2:45." },
+      { title: "Click Download", text: "Click the big red button. When it says Done, click '📂 Show file' to see your file." },
     ],
     faq: [
-      { q: "Download hui file kahan milegi?", a: "Downloads folder ke andar 'BB Studio' naam ke folder mein. App mein 'Folder badlo' se apna folder bhi chun sakte ho." },
-      { q: "Error aa raha hai / download nahi ho raha", a: "App band karo aur dobara kholo — kholte hi app apna YouTube engine khud update karta hai. Phir bhi na chale toh internet check karo, ya 10–15 minute baad try karo." },
-      { q: "Browser bol raha hai 'file harmful ho sakti hai'", a: "Ye isliye kyunki app hamari team ki banayi hui hai, badi company ki nahi. Download ke paas 'Keep' / 'Rakhein' dabao. Chrome mein '...' par click karke 'Keep anyway'." },
-      { q: "Antivirus ne file rok di", a: "Antivirus mein 'Allow' / 'Restore' chuno, ya BB team ko batao — hum help kar denge." },
-      { q: "Mac par chalega?", a: "Abhi sirf Windows par. Mac wala version baad mein aayega." },
-      { q: "Naya version kaise lein?", a: "Isi page se dobara download karke install kar do. Purana apne aap badal jayega, settings wahi rahengi." },
-      { q: "Uninstall kaise karein?", a: "Windows Settings → Apps → 'BB YT Downloader' → Uninstall." },
+      { q: "Where do my downloaded files go?", a: "Into a folder called 'BB Studio' inside your Downloads folder. You can pick a different folder in the app with 'Change folder'." },
+      { q: "It shows an error / the download won't start", a: "Close the app and open it again — every time it opens, it updates its YouTube engine. Still not working? Check your internet, or try again in 10–15 minutes." },
+      { q: "My browser says the file might be harmful", os: "windows", a: "That's because the app is made by our team, not a big company. Click 'Keep' next to the download. In Chrome, click '⋯' and then 'Keep anyway'." },
+      { q: "My antivirus blocked the file", os: "windows", a: "Choose 'Allow' or 'Restore' in your antivirus, or tell the BB team and we'll help." },
+      { q: "My Mac says the app can't be opened", os: "mac", a: "Open System Settings → Privacy & Security, scroll down and click 'Open Anyway' next to BB YT Downloader. You only need to do this once." },
+      { q: "My Mac says the app is \"damaged\"", os: "mac", a: "It isn't really damaged — macOS says this about apps that aren't from the App Store. Ask the BB team, or open the Terminal app and run:  xattr -cr \"/Applications/BB YT Downloader.app\"  then open the app again." },
+      { q: "Does it work on an Intel Mac?", os: "mac", a: "Not yet — only Macs with an Apple chip (M1 or newer). To check: click the Apple menu → About This Mac and look at 'Chip'. If it says Intel, tell the BB team." },
+      { q: "How do I get a new version?", a: "Download it again from this page and install it the same way. The old version is replaced and your settings stay." },
+      { q: "How do I uninstall it?", os: "windows", a: "Windows Settings → Apps → 'BB YT Downloader' → Uninstall." },
+      { q: "How do I uninstall it?", os: "mac", a: "Open Applications and drag 'BB YT Downloader' to the Trash." },
     ],
   },
   {
@@ -75,8 +88,7 @@ export const TOOLS = [
     stage: "tool:mp3",
     name: "MP3 Converter",
     icon: "🎵",
-    desc: "Ek saath 20–25 video ya audio files ko MP3 mein badlo.",
-    badge: "Windows app",
+    desc: "Turn 20–25 video or audio files into MP3 at once.",
     status: "soon",
   },
 ];

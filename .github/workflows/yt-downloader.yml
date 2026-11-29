@@ -159,8 +159,10 @@ jobs:
             sleep 1
           done
           echo
-          curl -fs http://127.0.0.1:47821/api/state | grep -q "BB YT Downloader"
-          curl -fs http://127.0.0.1:47821/ | grep -q "YT Downloader"
+          STATE=$(curl -fs http://127.0.0.1:47821/api/state)
+          PAGE=$(curl -fs http://127.0.0.1:47821/)
+          [[ "$STATE" == *"BB YT Downloader"* ]] || { echo "app did not start"; exit 1; }
+          [[ "$PAGE" == *"YT Downloader"* ]] || { echo "UI not served"; exit 1; }
           kill $PID || true
 
       - name: Build .dmg

@@ -75,7 +75,7 @@ export function fmtDuration(sec) {
 export function ToolHeader({ icon, title, subtitle, onBack }) {
   return (
     <div style={{ marginBottom: 24 }}>
-      <button onClick={onBack} style={{ ...btnGhost, marginBottom: 16 }}>← Saare tools</button>
+      <button onClick={onBack} style={{ ...btnGhost, marginBottom: 16 }}>← All tools</button>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ width: 48, height: 48, borderRadius: 13, background: TT.redTint, border: `1px solid ${TT.borderHot}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>{icon}</div>
         <div>

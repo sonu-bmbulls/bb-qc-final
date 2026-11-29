@@ -8,8 +8,8 @@ export default function ToolsHome({ onOpen }) {
       <div style={{ marginBottom: 30, maxWidth: 720 }}>
         <h1 style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>BB Studio</h1>
         <p style={{ color: TT.textMute, fontSize: 15, marginTop: 8, lineHeight: 1.6 }}>
-          Editors ke saare tools ek jagah. <b style={{ color: "white" }}>Website par</b> wale tools yahin chalte hain.{" "}
-          <b style={{ color: "white" }}>Windows app</b> wale tools ek baar download karke apne computer mein install karo — wo bahut fast chalte hain.
+          All the editor tools in one place. <b style={{ color: "white" }}>Web tools</b> run right here in your browser.{" "}
+          <b style={{ color: "white" }}>Desktop apps</b> are a one-time download for Windows or Mac, and run much faster on your own computer.
         </p>
       </div>
 
@@ -36,7 +36,7 @@ export default function ToolsHome({ onOpen }) {
                   ? <img src={t.image} alt="" style={{ width: 50, height: 50, borderRadius: 13 }} />
                   : <div style={{ width: 50, height: 50, borderRadius: 14, background: TT.redTint, border: `1px solid ${TT.borderHot}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>{t.icon}</div>}
                 <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.05em", padding: "4px 10px", borderRadius: 20, color: live ? (desktop ? "#93c5fd" : TT.redLight) : TT.textMute, background: live ? (desktop ? "rgba(59,130,246,0.1)" : TT.redTint) : "rgba(255,255,255,0.05)", border: `1px solid ${live ? (desktop ? "rgba(59,130,246,0.35)" : TT.borderHot) : TT.border}` }}>
-                  {(live ? (desktop ? "🪟 " : "🌐 ") + t.badge : "Jald aa raha hai").toUpperCase()}
+                  {(live ? (desktop ? "💻 Windows & Mac app" : "🌐 Web tool") : "Coming soon").toUpperCase()}
                 </span>
               </div>
               <div>
@@ -45,7 +45,7 @@ export default function ToolsHome({ onOpen }) {
               </div>
               {live && (
                 <span style={{ marginTop: "auto", fontSize: 13, fontWeight: 800, color: TT.redBright }}>
-                  {desktop ? "Download aur install karo →" : "Kholo →"}
+                  {desktop ? "Download & install →" : "Open →"}
                 </span>
               )}
             </button>
