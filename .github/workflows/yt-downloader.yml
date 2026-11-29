@@ -1,0 +1,102 @@
+name: Build BB YT Downloader (Windows)
+
+# Builds the Windows installer and publishes it to the rolling GitHub release
+# "yt-downloader". The website's Download button always points at:
+#   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/yt-downloader/BB-YT-Downloader-Setup.exe
+
+on:
+  push:
+    branches: [main, studio-v2]
+    paths:
+      - "desktop/yt-downloader/**"
+      - ".github/workflows/yt-downloader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop/yt-downloader
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read version
+        id: ver
+        run: |
+          $v = (Select-String -Path app.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v"
+
+      - name: Download bundled tools (yt-dlp, ffmpeg, deno)
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          New-Item -ItemType Directory -Force bin, tmp | Out-Null
+          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile bin/yt-dlp.exe
+          Invoke-WebRequest "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile tmp/ffmpeg.zip
+          Expand-Archive tmp/ffmpeg.zip -DestinationPath tmp/ffmpeg
+          Get-ChildItem tmp/ffmpeg -Recurse -Include ffmpeg.exe, ffprobe.exe | Copy-Item -Destination bin
+          Invoke-WebRequest "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile tmp/deno.zip
+          Expand-Archive tmp/deno.zip -DestinationPath bin
+          Get-ChildItem bin | Format-Table Name, Length
+          bin/yt-dlp.exe --version
+          bin/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+          bin/deno.exe --version
+
+      - name: Build app (PyInstaller)
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          pyinstaller --noconfirm --clean --onedir --windowed `
+            --name "BB YT Downloader" --icon icon.ico `
+            --add-data "ui.html;." app.py
+          Copy-Item -Recurse bin "dist/BB YT Downloader/bin"
+
+      - name: Smoke test (server starts and answers)
+        run: |
+          $p = Start-Process -FilePath "dist/BB YT Downloader/BB YT Downloader.exe" -ArgumentList "--no-window" -PassThru
+          Start-Sleep -Seconds 8
+          $r = Invoke-RestMethod -Uri "http://127.0.0.1:47821/api/state"
+          Write-Host ($r | ConvertTo-Json -Depth 4)
+          if ($r.app -ne "BB YT Downloader") { throw "app did not start" }
+          $html = Invoke-WebRequest -Uri "http://127.0.0.1:47821/" -UseBasicParsing
+          if ($html.Content -notmatch "YT Downloader") { throw "UI not served" }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Build installer (Inno Setup)
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" installer.iss
+          Get-ChildItem output | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BB-YT-Downloader-Setup
+          path: desktop/yt-downloader/output/BB-YT-Downloader-Setup.exe
+
+      - name: Publish to release "yt-downloader"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "yt-downloader"
+          $notes = "BB YT Downloader v${{ steps.ver.outputs.version }} (Windows 10/11). Download BB-YT-Downloader-Setup.exe and double-click it."
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "BB YT Downloader" --notes $notes --target "${{ github.sha }}" --latest=false
+          } else {
+            gh release edit $tag --notes $notes
+          }
+          gh release upload $tag output/BB-YT-Downloader-Setup.exe --clobber

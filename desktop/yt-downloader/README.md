@@ -1,0 +1,20 @@
+# BB YT Downloader (desktop tool)
+
+Runs on the editor's own Windows PC, so downloads are as fast as their internet allows.
+
+- `app.py` – tiny local server (127.0.0.1 only) + all the download logic
+- `ui.html` – the screen editors see (opens in its own Edge app window)
+- `installer.iss` – Inno Setup script for `BB-YT-Downloader-Setup.exe`
+- `icon.ico` – app icon
+
+**Release:** push a change in this folder (or run the workflow by hand) and
+`.github/workflows/yt-downloader.yml` builds the installer on Windows and uploads it to the
+`yt-downloader` GitHub release. The website's download button always gets the newest one.
+
+**New version:** bump `VERSION` in `app.py`.
+
+Bundled in `bin/` at build time: `yt-dlp.exe` (self-updates on every launch), `ffmpeg.exe`,
+`ffprobe.exe` (yt-dlp FFmpeg-Builds, GPL), `deno.exe` (JS runtime YouTube needs since Nov 2025).
+
+Run from source on any OS: `python app.py` (needs yt-dlp, ffmpeg, ffprobe on PATH or in `bin/`).
+Logs: `%APPDATA%\BB Studio\yt-downloader.log`.
