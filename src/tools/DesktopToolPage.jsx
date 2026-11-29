@@ -123,7 +123,7 @@ function DownloadButton({ tool, big }) {
 
 export default function DesktopToolPage({ tool, onBack }) {
   const steps = [
-    { title: "Download button dabao", text: `Neeche wala laal "Download karo" button dabao. Ek file download hogi (${tool.fileSize}). Net ki speed ke hisaab se 1–3 minute lagenge.`, art: <MockDownload tool={tool} /> },
+    { title: "Download button dabao", text: `Neeche wala laal "Download karo" button dabao. Ek file download hogi (${tool.fileSize}). Net ki speed ke hisaab se 2–5 minute lagenge.`, art: <MockDownload tool={tool} /> },
     { title: "Download hui file kholo", text: `Browser ke upar right side mein Downloads dikhega. "${tool.fileName}" par click karo. Agar browser poochhe "Keep?" toh "Keep" dabao.`, art: <MockBrowser tool={tool} /> },
     { title: "Neeli screen aaye toh — More info → Run anyway", text: `Kabhi kabhi Windows ek neeli (blue) screen dikhata hai. Ye normal hai, kyunki app hamari team ki banayi hui hai. Pehle "More info" dabao, phir "Run anyway". Neeli screen nahi aayi? Toh ye step chhod do.`, art: <MockSmartScreen /> },
     { title: "Next → Finish", text: `Install wali window khulegi. Bas "Next" dabao, phir "Finish". Koi password ya setting nahi chahiye. App khud khul jayega.`, art: <MockInstaller tool={tool} /> },

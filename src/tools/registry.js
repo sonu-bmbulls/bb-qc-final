@@ -42,7 +42,7 @@ export const TOOLS = [
     status: "live",
     downloadUrl: `${RELEASES}/yt-downloader/BB-YT-Downloader-Setup.exe`,
     fileName: "BB-YT-Downloader-Setup.exe",
-    fileSize: "≈ 110 MB",
+    fileSize: "≈ 160 MB",
     requirement: "Windows 10 ya Windows 11 wala computer / laptop",
     features: [
       { icon: "🎬", title: "4K tak video", text: "4K, 1080p ya 720p — jo chahiye wo chuno." },
