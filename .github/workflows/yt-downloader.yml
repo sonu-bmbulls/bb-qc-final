@@ -1,8 +1,9 @@
-name: Build BB YT Downloader (Windows)
+name: Build BB YT Downloader (Windows + Mac)
 
-# Builds the Windows installer and publishes it to the rolling GitHub release
-# "yt-downloader". The website's Download button always points at:
+# Builds the Windows installer and the Mac .dmg and publishes both to the rolling
+# GitHub release "yt-downloader". The website's Download buttons always point at:
 #   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/yt-downloader/BB-YT-Downloader-Setup.exe
+#   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/yt-downloader/BB-YT-Downloader-Mac.dmg
 
 on:
   push:
@@ -16,7 +17,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     defaults:
       run:
@@ -92,11 +93,93 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "yt-downloader"
-          $notes = "BB YT Downloader v${{ steps.ver.outputs.version }} (Windows 10/11). Download BB-YT-Downloader-Setup.exe and double-click it."
+          $notes = "BB YT Downloader v${{ steps.ver.outputs.version }}. Windows 10/11: BB-YT-Downloader-Setup.exe. Mac (Apple chip M1 or newer): BB-YT-Downloader-Mac.dmg."
           gh release view $tag 2>$null
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag --title "BB YT Downloader" --notes $notes --target "${{ github.sha }}" --latest=false
-          } else {
-            gh release edit $tag --notes $notes
           }
           gh release upload $tag output/BB-YT-Downloader-Setup.exe --clobber
+
+  mac:
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop/yt-downloader
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read version
+        id: ver
+        run: echo "version=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' app.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Download bundled tools (yt-dlp, ffmpeg, deno)
+        run: |
+          set -euo pipefail
+          mkdir -p bin tmp
+          curl -fsSL -o bin/yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos"
+          curl -fsSL -o tmp/ffmpeg.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip"
+          curl -fsSL -o tmp/ffprobe.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffprobe.zip"
+          curl -fsSL -o tmp/deno.zip "https://github.com/denoland/deno/releases/latest/download/deno-aarch64-apple-darwin.zip"
+          unzip -o -q tmp/ffmpeg.zip -d bin
+          unzip -o -q tmp/ffprobe.zip -d bin
+          unzip -o -q tmp/deno.zip -d bin
+          chmod +x bin/*
+          xattr -cr bin
+          # Apple Silicon only runs signed code: keep real signatures, ad-hoc sign the rest
+          for f in bin/*; do codesign -v "$f" 2>/dev/null || codesign --force -s - "$f"; done
+          file bin/*
+          bin/yt-dlp --version
+          bin/ffmpeg -hide_banner -version | head -1
+          bin/ffmpeg -hide_banner -encoders | grep -E "videotoolbox|libx264" || true
+          bin/deno --version
+
+      - name: Build app (PyInstaller)
+        run: |
+          python -m pip install --upgrade pip pyinstaller pywebview pillow
+          pyinstaller --noconfirm --clean --windowed \
+            --name "BB YT Downloader" --icon icon.png \
+            --osx-bundle-identifier com.bbstudio.ytdownloader \
+            --add-data "ui.html:." app.py
+          APP="dist/BB YT Downloader.app"
+          cp -R bin "$APP/Contents/MacOS/bin"
+          codesign --force -s - "$APP"
+          codesign -v "$APP" && echo "signature ok"
+
+      - name: Smoke test (server starts and answers)
+        run: |
+          "dist/BB YT Downloader.app/Contents/MacOS/BB YT Downloader" --no-window &
+          PID=$!
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:47821/api/state; then break; fi
+            sleep 1
+          done
+          echo
+          curl -fs http://127.0.0.1:47821/api/state | grep -q "BB YT Downloader"
+          curl -fs http://127.0.0.1:47821/ | grep -q "YT Downloader"
+          kill $PID || true
+
+      - name: Build .dmg
+        run: |
+          mkdir -p dmg output
+          cp -R "dist/BB YT Downloader.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "BB YT Downloader" -srcfolder dmg -ov -format UDZO output/BB-YT-Downloader-Mac.dmg
+          ls -la output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BB-YT-Downloader-Mac
+          path: desktop/yt-downloader/output/BB-YT-Downloader-Mac.dmg
+
+      - name: Publish to release "yt-downloader"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view yt-downloader >/dev/null 2>&1 || \
+            gh release create yt-downloader --title "BB YT Downloader" --notes "BB YT Downloader" --target "${{ github.sha }}" --latest=false || true
+          gh release upload yt-downloader output/BB-YT-Downloader-Mac.dmg --clobber

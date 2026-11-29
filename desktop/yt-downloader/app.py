@@ -4,13 +4,14 @@ BB YT Downloader — local desktop tool for BB Studio.
 How it works
 ------------
 * A tiny web server runs on 127.0.0.1 (never reachable from outside the PC).
-* The UI (ui.html) opens in its own Edge "app" window, so it looks like a normal
-  program, not a browser tab.
+* The UI (ui.html) opens in its own window, so it looks like a normal program:
+  Windows → an Edge "app" window;  Mac → a native window (pywebview / WebKit).
 * All heavy work runs on the editor's own PC with the bundled tools in ./bin:
-    yt-dlp.exe   – fetches from YouTube (self-updates on every launch)
-    ffmpeg.exe   – merges / cuts / converts
-    ffprobe.exe  – reads codecs
-    deno.exe     – JS runtime yt-dlp needs for YouTube since Nov 2025
+    yt-dlp   – fetches from YouTube (self-updates on every launch)
+    ffmpeg   – merges / cuts / converts
+    ffprobe  – reads codecs
+    deno     – JS runtime yt-dlp needs for YouTube since Nov 2025
+  (.exe on Windows; plain binaries inside the .app on Mac)
 * Closing the window stops the program.
 
 Run from source:  python app.py      (tools are looked up in ./bin, then PATH)
@@ -34,6 +35,7 @@ APP_NAME = "BB YT Downloader"
 VERSION = "1.0.0"
 PORT = 47821
 IS_WIN = os.name == "nt"
+IS_MAC = sys.platform == "darwin"
 NO_WINDOW = 0x08000000 if IS_WIN else 0  # CREATE_NO_WINDOW
 
 
@@ -59,7 +61,12 @@ def tool(name):
 
 
 def data_dir():
-    base = os.environ.get("APPDATA") if IS_WIN else os.path.expanduser("~/.config")
+    if IS_WIN:
+        base = os.environ.get("APPDATA")
+    elif IS_MAC:
+        base = os.path.expanduser("~/Library/Application Support")
+    else:
+        base = os.path.expanduser("~/.config")
     d = os.path.join(base or os.path.expanduser("~"), "BB Studio")
     os.makedirs(d, exist_ok=True)
     return d
@@ -121,6 +128,7 @@ def popen(args, **kw):
         stderr=subprocess.STDOUT,
         creationflags=NO_WINDOW,
         env=child_env(),
+        start_new_session=not IS_WIN,  # own process group → cancel kills ffmpeg too
         **kw,
     )
 
@@ -162,7 +170,11 @@ def kill_tree(proc):
             subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
                            capture_output=True, creationflags=NO_WINDOW)
         else:
-            proc.kill()
+            import signal
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                proc.kill()
     except Exception:
         pass
 
@@ -207,26 +219,26 @@ def hms_to_sec(t):
 def friendly_error(text):
     t = (text or "").lower()
     if "unsupported url" in t or "is not a valid url" in t:
-        return "Ye YouTube ka link nahi lag raha. Link dobara copy karke paste karo."
+        return "This doesn't look like a YouTube link. Copy the link again and paste it here."
     if "private video" in t:
-        return "Ye video private hai. Private video download nahi ho sakti."
+        return "This video is private, so it can't be downloaded."
     if "video unavailable" in t or "has been removed" in t:
-        return "Ye video YouTube par available nahi hai (hata di gayi ya block hai)."
+        return "This video isn't available on YouTube (it was removed or blocked)."
     if "sign in to confirm your age" in t or "age-restricted" in t:
-        return "Ye video 18+ (age-restricted) hai, isliye download nahi ho sakti."
+        return "This video is age-restricted (18+), so it can't be downloaded."
     if "sign in to confirm" in t or "not a bot" in t:
-        return "YouTube ne thodi der ke liye rok diya hai. 10-15 minute baad dobara try karo."
+        return "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."
     if "members-only" in t or "join this channel" in t:
-        return "Ye members-only video hai, download nahi ho sakti."
+        return "This is a members-only video, so it can't be downloaded."
     if "live event" in t or "is live" in t or "premieres in" in t:
-        return "Ye live stream / premiere abhi chal rahi hai. Khatam hone ke baad try karo."
+        return "This live stream or premiere is still running. Try again after it ends."
     if "getaddrinfo" in t or "network" in t or "timed out" in t or "connection" in t:
-        return "Internet mein problem lag rahi hai. Net check karke dobara try karo."
+        return "There seems to be an internet problem. Check your connection and try again."
     if "no space left" in t or "disk full" in t:
-        return "Computer mein jagah (storage) khatam ho gayi hai. Kuch files delete karke try karo."
+        return "Your computer is out of storage space. Delete some files and try again."
     if "permission denied" in t or "access is denied" in t:
-        return "Is folder mein file save nahi ho pa rahi. 'Folder badlo' se koi aur folder chuno."
-    return "Kuch gadbad ho gayi. Dobara try karo. Phir bhi na chale toh BB team ko batao."
+        return "Can't save files in this folder. Click 'Change folder' and pick another one."
+    return "Something went wrong. Please try again. If it still fails, tell the BB team."
 
 
 def last_error_line(lines):
@@ -257,8 +269,9 @@ def update_ytdlp():
 
 
 def detect_encoder():
-    """Pick the fastest working H.264 encoder: NVIDIA → Intel → AMD → CPU."""
-    for enc in ("h264_nvenc", "h264_qsv", "h264_amf"):
+    """Pick the fastest working H.264 encoder: Apple chip on Mac; NVIDIA → Intel → AMD
+    on Windows; otherwise the CPU (libx264)."""
+    for enc in (("h264_videotoolbox",) if IS_MAC else ("h264_nvenc", "h264_qsv", "h264_amf")):
         try:
             code, _, _ = run([tool("ffmpeg"), "-hide_banner", "-loglevel", "error",
                               "-f", "lavfi", "-i", "color=c=black:s=640x360:d=0.2",
@@ -278,6 +291,8 @@ def encoder_args(enc):
         return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p"]
     if enc == "h264_qsv":
         return ["-c:v", "h264_qsv", "-global_quality", "20", "-pix_fmt", "nv12"]
+    if enc == "h264_videotoolbox":
+        return ["-c:v", "h264_videotoolbox", "-q:v", "65", "-pix_fmt", "yuv420p"]
     if enc == "h264_amf":
         return ["-c:v", "h264_amf", "-quality", "balanced", "-rc", "cqp", "-qp_i", "18", "-qp_p", "20", "-pix_fmt", "nv12"]
     return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"]
@@ -342,10 +357,10 @@ def safe_name(s):
 
 def start_download(req):
     if JOB.busy:
-        raise RuntimeError("Ek download pehle se chal raha hai. Use khatam hone do.")
+        raise RuntimeError("A download is already running. Please wait for it to finish.")
     url = (req.get("url") or "").strip()
     if not YT_RE.search(url):
-        raise RuntimeError("Ye YouTube ka link nahi lag raha. Link dobara copy karke paste karo.")
+        raise RuntimeError("This doesn't look like a YouTube link. Copy the link again and paste it here.")
     mode = "audio" if req.get("mode") == "audio" else "video"
     height = int(req.get("height") or 1080)
     heights = [int(x) for x in (req.get("heights") or []) if str(x).isdigit()]
@@ -357,13 +372,13 @@ def start_download(req):
             start = parse_ts(req.get("start")) or 0.0
             end = parse_ts(req.get("end"))
         except ValueError:
-            raise RuntimeError("Time aise likho: minute:second, jaise 1:20 ya 1:05:30")
+            raise RuntimeError("Write the time as minutes:seconds, for example 1:20 or 1:05:30.")
         if duration and start >= duration:
-            raise RuntimeError(f"Start time video ki length ({fmt_ts(duration)}) se zyada hai.")
+            raise RuntimeError(f"Start time is longer than the video ({fmt_ts(duration)}).")
         if end is None:
             end = duration or None
         if end is None or end <= start:
-            raise RuntimeError("End time, start time se bada hona chahiye.")
+            raise RuntimeError("End time must be after the start time.")
         if duration and end > duration:
             end = duration
     folder = req.get("folder") or SETTINGS["folder"]
@@ -371,7 +386,7 @@ def start_download(req):
 
     JOB.cancelled = False
     JOB.status = {"state": "running", "phase": "start", "percent": 0, "speed": "", "eta": "",
-                  "message": "Shuru ho raha hai…", "file": "", "error": ""}
+                  "message": "Starting…", "file": "", "error": ""}
     threading.Thread(target=_run_job, args=(url, mode, height, heights, premiere, start, end, folder),
                      daemon=True).start()
 
@@ -394,7 +409,7 @@ def _run_job(url, mode, height, heights, premiere, start, end, folder):
     t0 = time.time()
     try:
         if not UPDATE_DONE.is_set():
-            JOB.set(message="YT engine update ho raha hai, ek second…")
+            JOB.set(message="Updating the YouTube engine, one moment…")
             UPDATE_DONE.wait(90)
         path = _download(url, mode, height, heights, premiere, start, end, folder)
         if JOB.cancelled:
@@ -404,15 +419,15 @@ def _run_job(url, mode, height, heights, premiere, start, end, folder):
         if JOB.cancelled:
             return
         size = os.path.getsize(path) if os.path.exists(path) else 0
-        JOB.set(state="done", percent=100, phase="done", message="Ho gaya!", file=path, size=size)
+        JOB.set(state="done", percent=100, phase="done", message="Done!", file=path, size=size)
         log("done", path)
     except Exception as e:
         if JOB.cancelled:
             _cleanup_partials(folder, t0)
-            JOB.set(state="cancelled", message="Download rok diya gaya.")
+            JOB.set(state="cancelled", message="Download cancelled.")
         else:
             log("job failed", traceback.format_exc())
-            JOB.set(state="error", error=str(e) or "Kuch gadbad ho gayi.")
+            JOB.set(state="error", error=str(e) or "Something went wrong.")
 
 
 def _download(url, mode, height, heights, premiere, start, end, folder):
@@ -440,7 +455,7 @@ def _download(url, mode, height, heights, premiere, start, end, folder):
             args += ["--force-keyframes-at-cuts"]  # frame-accurate cut, no frozen first second
 
     log("run", " ".join(args))
-    JOB.set(phase="download", message="Video ka hissa kaat ke download ho raha hai…" if clip else "Download ho raha hai…")
+    JOB.set(phase="download", message="Cutting and downloading your clip…" if clip else "Downloading…")
     proc = popen(args)
     JOB.proc = proc
     lines, filepath = [], ""
@@ -464,10 +479,10 @@ def _download(url, mode, height, heights, premiere, start, end, folder):
             audio_part = vc == "none"
             if mode == "video":
                 overall = pct * 0.9 if not audio_part else 90 + pct * 0.1
-                msg = "Video download ho rahi hai…" if not audio_part else "Awaaz (audio) download ho rahi hai…"
+                msg = "Downloading video…" if not audio_part else "Downloading audio…"
             else:
                 overall = pct * 0.9
-                msg = "Audio download ho raha hai…"
+                msg = "Downloading audio…"
             JOB.set(percent=round(overall, 1), speed=m.group("speed").strip(),
                     eta=m.group("eta").strip(), message=msg)
             continue
@@ -476,14 +491,14 @@ def _download(url, mode, height, heights, premiere, start, end, folder):
             if t and clip_len:
                 pct = min(99.0, hms_to_sec(t.group(1)) / clip_len * 100)
                 JOB.set(percent=round(pct * 0.9, 1), speed="", eta="",
-                        message="Video ka hissa kaat ke download ho raha hai…")
+                        message="Cutting and downloading your clip…")
                 continue
         if ln.startswith("BBPP ") and ln.endswith("|started"):
             pp = ln[5:].split("|")[0]
             if pp == "Merger":
-                JOB.set(percent=92, message="Video aur awaaz jod rahe hain…", speed="", eta="")
+                JOB.set(percent=92, message="Joining video and audio…", speed="", eta="")
             elif pp == "ExtractAudio":
-                JOB.set(percent=94, message="MP3 bana rahe hain…", speed="", eta="")
+                JOB.set(percent=94, message="Making the MP3…", speed="", eta="")
     proc.wait()
     JOB.proc = None
     if JOB.cancelled:
@@ -535,8 +550,8 @@ def _make_premiere_ready(path, convert=True, is_clip=False):
     tmp = root + ".converting" + keep_ext
     vargs = ["-c:v", "copy"] if v_ok else encoder_args(STATE["encoder"])
     aargs = ["-c:a", "copy"] if a_ok else ["-c:a", "aac", "-b:a", "192k"]
-    msg = ("Premiere ke liye convert ho rahi hai (thoda time lagega)…" if not v_ok
-           else "File ko final touch de rahe hain…")
+    msg = ("Converting for Premiere Pro (this can take a little while)…" if not v_ok
+           else "Finishing the file…")
 
     def attempt(va):
         args = [tool("ffmpeg"), "-hide_banner", "-y", "-i", path, "-map", "0:v:0?", "-map", "0:a:0?",
@@ -572,8 +587,8 @@ def _make_premiere_ready(path, convert=True, is_clip=False):
     if code != 0:
         log("convert failed", "\n".join(tail))
         _rm(tmp)
-        raise RuntimeError("Video download ho gayi par Premiere wala convert fail hua. "
-                           "Original file folder mein hai: " + os.path.basename(path))
+        raise RuntimeError("The video downloaded, but converting it for Premiere failed. "
+                           "The original file is in your folder: " + os.path.basename(path))
     final = root + keep_ext
     _rm(path)
     os.replace(tmp, final)
@@ -592,13 +607,22 @@ def cancel_job():
     if JOB.busy:
         JOB.cancelled = True
         kill_tree(JOB.proc)
-        JOB.set(state="cancelled", message="Download rok diya gaya.")
+        JOB.set(state="cancelled", message="Download cancelled.")
 
 
 # ── folder actions ───────────────────────────────────────────────────────────
 def pick_folder():
     start_dir = SETTINGS["folder"] if os.path.isdir(SETTINGS["folder"]) else os.path.expanduser("~")
     chosen = ""
+    if IS_MAC:
+        script = ('POSIX path of (choose folder with prompt "Where should downloads be saved? Pick a folder" '
+                  f'default location (POSIX file "{start_dir}"))')
+        code, out, _ = run(["osascript", "-e", script], timeout=600)
+        chosen = out.strip().rstrip("/") if code == 0 else ""
+        if chosen:
+            SETTINGS["folder"] = os.path.normpath(chosen)
+            save_settings(SETTINGS)
+        return SETTINGS["folder"]
     try:
         import tkinter
         from tkinter import filedialog
@@ -606,7 +630,7 @@ def pick_folder():
         root.withdraw()
         root.attributes("-topmost", True)
         chosen = filedialog.askdirectory(parent=root, initialdir=start_dir,
-                                         title="Download kahan save karein? Folder chuno")
+                                         title="Where should downloads be saved? Pick a folder")
         root.destroy()
     except Exception as e:
         log("tk picker failed", e)
@@ -631,6 +655,8 @@ def open_folder(file_path=None):
             subprocess.Popen(["explorer", "/select,", os.path.normpath(target)])
         else:
             os.startfile(target)  # type: ignore[attr-defined]
+    elif IS_MAC:
+        subprocess.Popen(["open", "-R", target] if os.path.isfile(target) else ["open", target])
     else:
         subprocess.Popen(["xdg-open", os.path.dirname(target) if os.path.isfile(target) else target])
 
@@ -748,7 +774,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.split("?")[0] == "/api/info":
                 url = (body.get("url") or "").strip()
                 if not YT_RE.search(url):
-                    return self._send(400, {"error": "Ye YouTube ka link nahi lag raha. Link dobara copy karke paste karo."})
+                    return self._send(400, {"error": "This doesn't look like a YouTube link. Copy the link again and paste it here."})
                 return self._send(200, fetch_info(url))
             if self.path.split("?")[0] == "/api/download":
                 start_download(body)
@@ -773,6 +799,30 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
 
+def _mac_window(url):
+    """Native Mac window (WebKit). Returns False if pywebview isn't available."""
+    try:
+        import webview  # pywebview
+    except Exception as e:
+        log("pywebview missing", e)
+        return False
+    webview.create_window(APP_NAME, url, width=1000, height=900, min_size=(720, 640))
+    webview.start()          # blocks on the main thread until the window closes
+    SHUTDOWN.set()
+    return True
+
+
+def unquarantine_bin():
+    """Mac: files copied from the downloaded .dmg carry Apple's 'quarantine' flag,
+    which would block the bundled tools from running. The app owns them, so it can
+    clear the flag itself after the user has approved the app once."""
+    if IS_MAC and os.path.isdir(BIN):
+        try:
+            run(["xattr", "-dr", "com.apple.quarantine", BIN], timeout=30)
+        except Exception as e:
+            log("xattr failed", e)
+
+
 def already_running(port):
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=2) as r:
@@ -790,6 +840,7 @@ def make_server():
 
 def main():
     log(f"--- {APP_NAME} {VERSION} starting; bin={BIN}")
+    unquarantine_bin()
     if already_running(PORT):
         open_window(f"http://127.0.0.1:{PORT}/")
         return
@@ -803,6 +854,8 @@ def main():
         if sys.stdout:  # windowed builds have no console
             print("Serving on", url, flush=True)
         SHUTDOWN.wait()
+    elif IS_MAC and _mac_window(url):
+        pass  # returns when the window is closed
     else:
         proc = open_window(url)
         threading.Thread(target=watchdog, args=(proc,), daemon=True).start()

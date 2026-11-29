@@ -38,11 +38,11 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel1=BB YT Downloader install karte hain
-WelcomeLabel2=Bas "Next" dabao. Ek minute mein ho jayega.%n%nInstall ke baad Desktop par BB ka icon aa jayega.
-FinishedHeadingLabel=Ho gaya!
-FinishedLabel=BB YT Downloader install ho gaya.%n%nDesktop par "BB YT Downloader" icon par double-click karke kabhi bhi kholo.
-ClickFinish=Ab "Finish" dabao.
+WelcomeLabel1=Install BB YT Downloader
+WelcomeLabel2=Just click "Next". It takes about a minute.%n%nWhen it's done, you'll find the BB icon on your Desktop.
+FinishedHeadingLabel=All done!
+FinishedLabel=BB YT Downloader is installed.%n%nDouble-click the "BB YT Downloader" icon on your Desktop to open it any time.
+ClickFinish=Now click "Finish".
 
 [Files]
 Source: "dist\{#AppName}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -52,7 +52,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autoprograms}\BB Studio\{#AppName}"; Filename: "{app}\{#AppExe}"
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Abhi kholo"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Open it now"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

@@ -1,6 +1,6 @@
 # BB YT Downloader (desktop tool)
 
-Runs on the editor's own Windows PC, so downloads are as fast as their internet allows.
+Runs on the editor's own computer (Windows or Mac), so downloads are as fast as their internet allows.
 
 - `app.py` – tiny local server (127.0.0.1 only) + all the download logic
 - `ui.html` – the screen editors see (opens in its own Edge app window)
@@ -18,3 +18,9 @@ Bundled in `bin/` at build time: `yt-dlp.exe` (self-updates on every launch), `f
 
 Run from source on any OS: `python app.py` (needs yt-dlp, ffmpeg, ffprobe on PATH or in `bin/`).
 Logs: `%APPDATA%\BB Studio\yt-downloader.log`.
+
+**Mac build:** Apple Silicon (M1 or newer). The app opens in a native window (pywebview).
+It is ad-hoc signed only (no paid Apple Developer ID), so the first open needs
+System Settings → Privacy & Security → "Open Anyway" (the website shows these steps).
+Mac ffmpeg/ffprobe come from ffmpeg.martin-riedl.de (static arm64 builds).
+Logs on Mac: `~/Library/Application Support/BB Studio/yt-downloader.log`.

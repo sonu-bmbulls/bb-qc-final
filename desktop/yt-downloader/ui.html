@@ -85,18 +85,18 @@
       <div class="logo">BB</div>
       <div><b>YT Downloader</b><small>BB Studio · <span id="ver"></span></small></div>
     </div>
-    <div class="chip" id="engine"><span class="dot"></span><span>Engine check ho raha hai…</span></div>
+    <div class="chip" id="engine"><span class="dot"></span><span>Checking engine…</span></div>
   </header>
 
   <!-- FORM -->
   <div id="form">
     <div class="card">
-      <div class="step"><span class="num">1</span>YouTube ka link yahan daalo</div>
+      <div class="step"><span class="num">1</span>Paste the YouTube link</div>
       <div class="row">
         <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false">
         <button class="btn" id="paste">📋 Paste</button>
       </div>
-      <div id="infoLoading" class="sub hidden"><span class="spin"></span>Video dhoond rahe hain…</div>
+      <div id="infoLoading" class="sub hidden"><span class="spin"></span>Finding the video…</div>
       <div id="infoErr" class="err hidden"></div>
       <div id="video" class="video hidden">
         <img id="thumb" alt="" onerror="this.style.visibility='hidden'">
@@ -108,73 +108,73 @@
     </div>
 
     <div class="card" id="step2">
-      <div class="step"><span class="num">2</span>Kya chahiye?</div>
+      <div class="step"><span class="num">2</span>What do you want?</div>
       <div class="choices">
-        <button class="choice on" data-mode="video"><span class="ic">🎬</span><div><b>Video</b><span>Picture + awaaz (MP4)</span></div></button>
-        <button class="choice" data-mode="audio"><span class="ic">🎵</span><div><b>Sirf awaaz</b><span>MP3 gaana / audio</span></div></button>
+        <button class="choice on" data-mode="video"><span class="ic">🎬</span><div><b>Video</b><span>Picture + sound (MP4)</span></div></button>
+        <button class="choice" data-mode="audio"><span class="ic">🎵</span><div><b>Audio only</b><span>MP3 song / sound</span></div></button>
       </div>
       <div class="q" id="quality">
-        <button class="qb" data-h="2160">4K<small>Sabse saaf</small></button>
+        <button class="qb" data-h="2160">4K<small>Sharpest</small></button>
         <button class="qb on" data-h="1080">1080p<small>Full HD</small></button>
-        <button class="qb" data-h="720">720p<small>Chhoti file</small></button>
+        <button class="qb" data-h="720">720p<small>Smaller file</small></button>
       </div>
       <div id="premiereWrap" style="margin-top:16px">
-        <div class="toggle on" id="premiere"><span class="sw"></span>Premiere Pro mein chalne wali file banao <span class="pill">Recommended</span></div>
-        <div class="sub">Isko ON hi rehne do. Kabhi kabhi isme thoda extra time lagta hai, par file Premiere mein bina problem ke khulegi.</div>
+        <div class="toggle on" id="premiere"><span class="sw"></span>Make it Premiere Pro ready <span class="pill">Recommended</span></div>
+        <div class="sub">Keep this ON. Sometimes it takes a little extra time, but the file will open in Premiere Pro without problems.</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="step"><span class="num">3</span>Poori video ya sirf ek hissa?<span class="hint">Ye zaroori nahi hai</span></div>
-      <div class="toggle" id="clip"><span class="sw"></span>Mujhe sirf ek hissa (clip) chahiye</div>
+      <div class="step"><span class="num">3</span>Full video or just a part?<span class="hint">Optional</span></div>
+      <div class="toggle" id="clip"><span class="sw"></span>I only want a part (clip)</div>
       <div id="clipBox" class="hidden">
         <div class="times">
-          <div><label>Kahan se shuru? (Start)</label><input type="text" id="start" placeholder="0:00"></div>
-          <div><label>Kahan tak? (End)</label><input type="text" id="end" placeholder="1:30"></div>
+          <div><label>Start time</label><input type="text" id="start" placeholder="0:00"></div>
+          <div><label>End time</label><input type="text" id="end" placeholder="1:30"></div>
         </div>
-        <div class="sub">Time aise likho: <b>minute:second</b>. Jaise <b>1:20</b> matlab 1 minute 20 second. Ghante ho toh <b>1:05:30</b>.</div>
+        <div class="sub">Write the time as <b>minutes:seconds</b>. For example <b>1:20</b> means 1 minute 20 seconds. With hours: <b>1:05:30</b>.</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="step"><span class="num">4</span>File kahan save ho?</div>
-      <div class="folder"><div class="p" id="folder">…</div><button class="btn" id="pick">📁 Folder badlo</button></div>
+      <div class="step"><span class="num">4</span>Where to save?</div>
+      <div class="folder"><div class="p" id="folder">…</div><button class="btn" id="pick">📁 Change folder</button></div>
     </div>
 
-    <button class="big" id="go" disabled>⬇️ Download karo</button>
+    <button class="big" id="go" disabled>⬇️ Download</button>
     <div id="goErr" class="err hidden"></div>
   </div>
 
   <!-- PROGRESS -->
   <div id="progress" class="card hidden">
-    <div class="step" style="margin-bottom:4px"><span class="spin"></span><span id="pmsg">Shuru ho raha hai…</span></div>
+    <div class="step" style="margin-bottom:4px"><span class="spin"></span><span id="pmsg">Starting…</span></div>
     <div class="sub" id="ptitle"></div>
     <div class="bar" id="bar"><i></i></div>
     <div class="stats"><span id="ppct">0%</span><span id="pspeed"></span></div>
-    <div class="center" style="margin-top:18px"><button class="btn" id="cancel">✖ Rok do (Cancel)</button></div>
+    <div class="center" style="margin-top:18px"><button class="btn" id="cancel">✖ Cancel</button></div>
   </div>
 
   <!-- DONE -->
   <div id="done" class="card hidden">
     <div class="done">
       <div class="big-ic">✅</div>
-      <h2>Ho gaya!</h2>
+      <h2>Done!</h2>
       <div class="f" id="dfile"></div>
     </div>
     <div class="row" style="margin-top:18px">
-      <button class="big" id="openf">📂 File dikhao</button>
+      <button class="big" id="openf">📂 Show file</button>
     </div>
-    <div class="center" style="margin-top:12px"><button class="btn" id="again">➕ Ek aur download</button></div>
+    <div class="center" style="margin-top:12px"><button class="btn" id="again">➕ Download another</button></div>
   </div>
 
   <!-- ERROR -->
   <div id="failed" class="card hidden">
-    <div class="done"><div class="big-ic">😕</div><h2>Download nahi hua</h2></div>
+    <div class="done"><div class="big-ic">😕</div><h2>Download failed</h2></div>
     <div class="err" id="ferr"></div>
-    <div class="center" style="margin-top:16px"><button class="big" id="retry">🔁 Dobara try karo</button></div>
+    <div class="center" style="margin-top:16px"><button class="big" id="retry">🔁 Try again</button></div>
   </div>
 
-  <footer>Window band karoge toh app bhi band ho jayega.</footer>
+  <footer>Closing this window also closes the app.</footer>
 </div>
 
 <script>
@@ -184,7 +184,7 @@ const S = { info: null, mode: "video", height: 1080, premiere: true, clip: false
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "Kuch gadbad ho gayi.");
+  if (!r.ok) throw new Error(j.error || "Something went wrong.");
   return j;
 }
 const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
@@ -200,9 +200,9 @@ async function loadState() {
     setFolder(s.folder);
     const e = $("engine");
     const dot = e.querySelector(".dot"), txt = e.querySelector("span:last-child");
-    if (s.update === "checking") { dot.style.background = "#94a3b8"; txt.textContent = "Engine update ho raha hai…"; setTimeout(loadState, 2500); }
+    if (s.update === "checking") { dot.style.background = "#94a3b8"; txt.textContent = "Updating engine…"; setTimeout(loadState, 2500); }
     else if (s.update === "ok") { dot.style.background = "#10b981"; dot.style.boxShadow = "0 0 8px #10b981"; txt.textContent = "Ready"; }
-    else { dot.style.background = "#f59e0b"; txt.textContent = "Ready (update nahi hua)"; }
+    else { dot.style.background = "#f59e0b"; txt.textContent = "Ready (update skipped)"; }
     if (s.job && s.job.state === "running") { showProgress(); poll(); }
   } catch { setTimeout(loadState, 1500); }
 }
@@ -221,7 +221,7 @@ async function fetchInfo() {
   S.url = url; S.info = null; render();
   show("infoErr", false); show("video", false);
   if (!url) return;
-  if (!looksLikeYT(url)) { $("infoErr").textContent = "Ye YouTube ka link nahi lag raha. YouTube par video kholo, upar address bar se link copy karo aur yahan paste karo."; show("infoErr"); return; }
+  if (!looksLikeYT(url)) { $("infoErr").textContent = "This doesn't look like a YouTube link. Open the video on YouTube, copy the link from the address bar at the top, and paste it here."; show("infoErr"); return; }
   const seq = ++infoSeq;
   show("infoLoading");
   try {
@@ -271,7 +271,7 @@ function render() {
   $("premiere").classList.toggle("on", S.premiere);
   $("clip").classList.toggle("on", S.clip); show("clipBox", S.clip);
   $("go").disabled = !S.info;
-  $("go").textContent = S.mode === "audio" ? "⬇️ MP3 download karo" : `⬇️ ${S.height >= 2160 ? "4K" : S.height + "p"} video download karo`;
+  $("go").textContent = S.mode === "audio" ? "⬇️ Download MP3" : `⬇️ Download ${S.height >= 2160 ? "4K" : S.height + "p"} video`;
 }
 function alertErr(msg) { $("goErr").textContent = msg; show("goErr"); }
 
@@ -298,12 +298,12 @@ async function poll() {
   let j;
   try { j = await api("/api/job"); } catch { pollTimer = setTimeout(poll, 1000); return; }
   if (j.state === "running") {
-    $("pmsg").textContent = j.message || "Download ho raha hai…";
+    $("pmsg").textContent = j.message || "Downloading…";
     const pct = Number(j.percent) || 0;
     $("bar").classList.toggle("indet", pct <= 0);
     $("bar").querySelector("i").style.width = pct + "%";
     $("ppct").textContent = pct > 0 ? Math.floor(pct) + "%" : "";
-    $("pspeed").textContent = [j.speed && j.speed !== "Unknown B/s" ? j.speed : "", j.eta && j.eta !== "Unknown" ? j.eta + " baaki" : ""].filter(Boolean).join(" · ");
+    $("pspeed").textContent = [j.speed && j.speed !== "Unknown B/s" ? j.speed : "", j.eta && j.eta !== "Unknown" ? j.eta + " left" : ""].filter(Boolean).join(" · ");
     pollTimer = setTimeout(poll, 500);
   } else if (j.state === "done") {
     show("progress", false); show("done");
