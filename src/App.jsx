@@ -25,6 +25,9 @@
 // ═════════════════════════════════════════════════════════════════════════════
 
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import ToolsHome from "./tools/ToolsHome.jsx";
+import DesktopToolPage from "./tools/DesktopToolPage.jsx";
+import { TOOL_BY_STAGE, TOOL_BY_ID } from "./tools/registry.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // 1. CONFIG + THEME
@@ -453,9 +456,35 @@ const IDB_NAME = "bbqc";
 const IDB_STORE = "scans";
 const SCAN_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // reports kept for 7 days
 
-function loadUser() { try { return localStorage.getItem(USER_KEY) || ""; } catch { return ""; } }
+// No login any more (BB Studio is open to anyone with the link). Each browser
+// still gets its own local workspace; "Team" unless a name was set earlier or
+// via the hidden ?as=<name> link (e.g. ?as=sonu unlocks the admin view).
+const DEFAULT_USER = "Team";
+function loadUser() {
+  try {
+    const q = new URLSearchParams(window.location.search).get("as");
+    if (q && q.trim()) {
+      localStorage.setItem(USER_KEY, q.trim());
+      const url = new URL(window.location.href); url.searchParams.delete("as");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    return localStorage.getItem(USER_KEY) || DEFAULT_USER;
+  } catch { return DEFAULT_USER; }
+}
 function storeUser(name) { try { localStorage.setItem(USER_KEY, name); } catch { /* ignore */ } }
 function clearStoredUser() { try { localStorage.removeItem(USER_KEY); } catch { /* ignore */ } }
+function stageFromHash() {
+  const id = (window.location.hash || "").replace(/^#\/?/, "");
+  if (!id) return null;
+  if (id === "qc") return "dashboard";
+  const t = TOOL_BY_ID[id];
+  return t && t.status === "live" ? t.stage : null;
+}
+function setHash(id) {
+  const target = id ? "#" + id : "";
+  if ((window.location.hash || "") === target) return;
+  window.history.pushState(null, "", window.location.pathname + window.location.search + target);
+}
 // Identity key: "sonu", "Sonu", "SONU", " soNu " all map to the SAME workspace.
 function normalizeUser(name) { return (name || "").trim().replace(/\s+/g, " ").toLowerCase(); }
 
@@ -3197,33 +3226,33 @@ function IssueCard({ issue, isSelected, onClick, isDone, onToggleDone, onLearnCo
   );
 }
 
-function Nav({ apiStatus, user, onLogout, isAdminUser, onAdmin }) {
+function Nav({ apiStatus, user, isAdminUser, onAdmin, onHome, onQc, section, showApi }) {
+  const tab = (id, label, onClick) => (
+    <button onClick={onClick} style={{ fontSize: 13, fontWeight: 800, color: section === id ? "white" : T.textMute, background: section === id ? "rgba(255,255,255,0.07)" : "transparent", border: `1px solid ${section === id ? T.border : "transparent"}`, borderRadius: 9, padding: "7px 14px", cursor: "pointer" }}>{label}</button>
+  );
   const dotColor = !apiStatus.probed ? "#94a3b8" : apiStatus.ok ? "#10b981" : T.redBright;
   const dotLabel = !apiStatus.probed ? "Checking API…" : apiStatus.ok ? "API connected" : "API unavailable";
   return (
     <nav style={{ borderBottom: `1px solid ${T.border}`, background: "rgba(10,6,8,0.97)", backdropFilter: "blur(20px)", position: "sticky", top: 0, zIndex: 50 }}>
       <div style={{ maxWidth: 1480, margin: "0 auto", padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div onClick={onHome} title="BB Studio home" style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
           <div style={{ width: 36, height: 36, borderRadius: 9, background: T.gradient, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, letterSpacing: "-0.02em", boxShadow: "0 4px 12px rgba(220,38,38,0.3)" }}>BB</div>
           <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.1 }}>
-            <span style={{ fontWeight: 800, fontSize: 16, letterSpacing: "-0.01em" }}>BB QC Labs</span>
-            <span style={{ fontSize: 10, color: T.textDim, letterSpacing: "0.04em" }}>Video Quality Control</span>
+            <span style={{ fontWeight: 800, fontSize: 16, letterSpacing: "-0.01em" }}>BB Studio</span>
+            <span style={{ fontSize: 10, color: T.textDim, letterSpacing: "0.04em" }}>Tools for editors</span>
+          </div>
+          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", gap: 4, marginLeft: 18 }}>
+            {tab("tools", "▦ Tools", onHome)}
+            {tab("qc", "🎬 QC Check", onQc)}
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "5px 12px", borderRadius: 20, background: "rgba(255,255,255,0.04)", border: `1px solid ${T.border}` }} title={apiStatus.detail || ""}>
+          {showApi && <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "5px 12px", borderRadius: 20, background: "rgba(255,255,255,0.04)", border: `1px solid ${T.border}` }} title={apiStatus.detail || ""}>
             <div style={{ width: 7, height: 7, borderRadius: "50%", background: dotColor, boxShadow: `0 0 8px ${dotColor}` }} />
             <span style={{ fontSize: 12, color: T.textMute }}>{dotLabel}</span>
-          </div>
+          </div>}
           {user && isAdminUser && onAdmin && (
             <button onClick={onAdmin} title="Admin · QC monitor (all scans on this device)" style={{ fontSize: 11, fontWeight: 800, color: T.redLight, background: T.redTint, border: `1px solid ${T.borderHot}`, borderRadius: 8, padding: "6px 12px", cursor: "pointer" }}>🛡 Admin</button>
-          )}
-          {user && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <div title={user} style={{ width: 30, height: 30, borderRadius: "50%", background: T.gradientPurple, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, textTransform: "uppercase" }}>{user.slice(0, 1)}</div>
-              <span style={{ fontSize: 13, color: "white", fontWeight: 600, maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user}</span>
-              <button onClick={onLogout} title="Log out" style={{ fontSize: 11, color: T.textDim, background: "rgba(255,255,255,0.04)", border: `1px solid ${T.border}`, borderRadius: 8, padding: "5px 10px", cursor: "pointer" }}>Log out</button>
-            </div>
           )}
         </div>
       </div>
@@ -4159,36 +4188,8 @@ function ResultsStage(props) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4b. WORKSPACE UI — login + dashboard
+// 4b. WORKSPACE UI — QC dashboard
 // ═════════════════════════════════════════════════════════════════════════════
-
-function LoginStage({ onLogin }) {
-  const [name, setName] = useState("");
-  const submit = () => { const n = name.trim(); if (n) onLogin(n); };
-  return (
-    <div className="fade-in" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "calc(100vh - 108px)" }}>
-      <div style={{ width: "100%", maxWidth: 420, textAlign: "center" }}>
-        <div style={{ width: 54, height: 54, borderRadius: 14, background: T.gradient, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 800, margin: "0 auto 20px", boxShadow: "0 6px 18px rgba(220,38,38,0.35)" }}>BB</div>
-        <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>Welcome to BB QC Labs</h1>
-        <p style={{ color: T.textDim, marginTop: 10, fontSize: 14, lineHeight: 1.5 }}>Enter your name to open your QC workspace. Your scans are saved here for 7 days.</p>
-        <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
-          <input
-            autoFocus value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
-            placeholder="Enter your name"
-            style={{ padding: "14px 16px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: `1px solid ${T.border}`, color: "white", fontSize: 15, outline: "none", textAlign: "center", boxSizing: "border-box" }}
-          />
-          <button onClick={submit} disabled={!name.trim()}
-            style={{ padding: "14px 16px", borderRadius: 12, border: "none", cursor: name.trim() ? "pointer" : "not-allowed", background: name.trim() ? T.gradient : "rgba(255,255,255,0.06)", color: "white", fontSize: 15, fontWeight: 800, boxShadow: name.trim() ? "0 4px 14px rgba(220,38,38,0.35)" : "none" }}>
-            Enter workspace →
-          </button>
-        </div>
-        <p style={{ color: T.textMute, fontSize: 11, marginTop: 16, lineHeight: 1.5 }}>No password needed for now. History is stored privately in this browser.</p>
-      </div>
-    </div>
-  );
-}
 
 function StatusPill({ errors, incomplete }) {
   const label = incomplete ? "Incomplete" : errors > 0 ? "Needs fixes" : "Clean";
@@ -4227,8 +4228,8 @@ function DashboardStage({ user, scans, loading, onNewScan, onOpen, onDelete }) {
     <div className="fade-in" style={{ paddingTop: 8, paddingBottom: 48 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 28 }}>
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em" }}>Your QC Workspace</h1>
-          <p style={{ color: T.textDim, fontSize: 14, marginTop: 4 }}>Signed in as <strong style={{ color: "white" }}>{user}</strong> · reports saved to your workspace</p>
+          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em" }}>QC Check</h1>
+          <p style={{ color: T.textDim, fontSize: 14, marginTop: 4 }}>Upload a video and AI checks spelling, safe zones, audio and music risk · reports stay in this browser for 7 days</p>
         </div>
         <button onClick={onNewScan} style={{ padding: "13px 24px", borderRadius: 12, border: "none", cursor: "pointer", background: T.gradient, color: "white", fontSize: 14, fontWeight: 800, boxShadow: "0 4px 14px rgba(220,38,38,0.35)" }}>＋ New QC Scan</button>
       </div>
@@ -4774,8 +4775,9 @@ function ScanDoneModal({ clean, mistakes, review, onClose }) {
 // ═════════════════════════════════════════════════════════════════════════════
 
 export default function App() {
-  const [user, setUser] = useState(loadUser);   // "" until logged in
-  const [stage, setStage] = useState(() => (loadUser() ? "dashboard" : "login")); // login | dashboard | upload | confirm | analyzing | results
+  const [user, setUser] = useState(loadUser);   // local workspace name ("Team" by default — no login)
+  // home | tool:<id> | dashboard | upload | confirm | analyzing | results   (#hash links open a tool directly)
+  const [stage, setStage] = useState(() => stageFromHash() || "home");
   const [scans, setScans] = useState([]);       // this user's saved reports (IndexedDB)
   const [dashLoading, setDashLoading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -4858,17 +4860,6 @@ export default function App() {
 
   useEffect(() => { if (user) refreshScans(user); /* load history on mount */ }, []); // eslint-disable-line
 
-  const handleLogin = useCallback((name) => {
-    storeUser(name); setUser(name); setMemory(loadMemory(name)); setStage("dashboard"); refreshScans(name);
-  }, [refreshScans]);
-
-  const handleLogout = useCallback(() => {
-    abortRef.current?.abort();
-    clearStoredUser(); setUser(""); setScans([]); setMemory(EMPTY_MEMORY); setShowScanDone(false); setStage("login");
-    setFile(null); setIssues([]); setSelectedIssue(null); setCurrentTs(null);
-    setAnalysisError(null); setAnalysisWarning(null); setCanResume(false);
-    checkpointRef.current = null; currentScanIdRef.current = null;
-  }, []);
 
   const goDashboard = useCallback(() => {
     abortRef.current?.abort();
@@ -4877,9 +4868,36 @@ export default function App() {
     setScanDeadline(null); checkpointRef.current = null; currentScanIdRef.current = null;
     setShowScanDone(false); setMusicRisk(null); musicRiskRef.current = null;
     setAudioLevels(null); audioLevelsRef.current = null;
-    setStage("dashboard");
+    setStage("dashboard"); setHash("qc");
     if (user) refreshScans(user);
   }, [user, refreshScans]);
+
+  // ── BB Studio: tools home + desktop-tool pages ─────────────────────────────
+  const goHome = useCallback(() => {
+    if (stage === "analyzing" && !window.confirm("A QC scan is running. Leave and stop it?")) return;
+    abortRef.current?.abort();
+    setShowScanDone(false);
+    setStage("home"); setHash("");
+    window.scrollTo(0, 0);
+  }, [stage]);
+
+  const openTool = useCallback((tool) => {
+    if (tool.stage === "dashboard") { goDashboard(); return; }
+    setStage(tool.stage); setHash(tool.id);
+    window.scrollTo(0, 0);
+  }, [goDashboard]);
+
+  // Back/forward buttons and shared links like  …/#yt-downloader
+  useEffect(() => {
+    const onHash = () => {
+      const st = stageFromHash();
+      if (st === "dashboard") goDashboard();
+      else if (st) setStage(st);
+      else if (!window.location.hash) setStage((cur) => (cur === "analyzing" ? cur : "home"));
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [goDashboard]);
 
   const startNewScan = useCallback(() => {
     setFile(null); setIssues([]); setSelectedIssue(null); setCurrentTs(null);
@@ -5319,9 +5337,12 @@ export default function App() {
 
   return (
     <div style={{ minHeight: "100vh", background: T.bg, color: "white" }}>
-      <Nav apiStatus={apiStatus} user={user} onLogout={handleLogout} isAdminUser={admin} onAdmin={openAdmin} />
+      <Nav apiStatus={apiStatus} user={user} isAdminUser={admin} onAdmin={openAdmin} onHome={goHome} onQc={goDashboard}
+        section={stage === "home" || stage.startsWith("tool:") ? "tools" : "qc"}
+        showApi={!(stage === "home" || stage.startsWith("tool:"))} />
       <div style={{ maxWidth: 1480, margin: "0 auto", padding: "24px" }}>
-        {stage === "login" && <LoginStage onLogin={handleLogin} />}
+        {stage === "home" && <ToolsHome onOpen={openTool} />}
+        {stage.startsWith("tool:") && TOOL_BY_STAGE[stage] && <DesktopToolPage tool={TOOL_BY_STAGE[stage]} onBack={goHome} />}
         {stage === "dashboard" && (
           <DashboardStage
             user={user}
