@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TT, ToolHeader, panel } from "./theme.jsx";
 
 // Page for a downloadable desktop tool. Same layout for every tool:
-//   1. "Which computer do you use?"  Windows | Mac   (auto-picked from the browser)
+//   1. "Which computer do you use?"  Windows | Mac (Apple chip) | Mac (Intel)   (auto-picked from the browser)
 //   2. Download button for that computer
 //   3. Picture-by-picture install steps for that computer
 //   4. How to use it + FAQ
@@ -22,8 +22,11 @@ const css = `
 
 const OS = {
   windows: { label: "Windows", icon: "🪟", sub: "Windows 10 or 11 laptop / PC" },
-  mac: { label: "Mac", icon: "🍎", sub: "MacBook / iMac with Apple chip" },
+  mac: { label: "Mac", icon: "🍎", sub: "MacBook / iMac with Apple chip (M1 or newer)" },
+  // Same install steps and FAQ as "mac" (family), different download file.
+  macIntel: { label: "Mac (Intel)", icon: "🍏", sub: "Older MacBook / iMac with Intel chip", family: "mac" },
 };
+const familyOf = (os) => OS[os]?.family || os;
 
 function detectOs() {
   try {
@@ -250,8 +253,9 @@ export default function DesktopToolPage({ tool, onBack }) {
   const guess = detectOs();
   const [os, setOs] = useState(available.includes(guess) ? guess : available[0]);
   const dl = tool.downloads?.[os];
-  const steps = dl ? installSteps(os, tool, dl) : [];
-  const faq = (tool.faq || []).filter((f) => !f.os || f.os === os);
+  const family = familyOf(os);
+  const steps = dl ? installSteps(family, tool, dl) : [];
+  const faq = (tool.faq || []).filter((f) => !f.os || f.os === family);
 
   return (
     <div className="fade-in" style={{ paddingTop: 8, paddingBottom: 60, maxWidth: 1060, margin: "0 auto" }}>
@@ -288,6 +292,11 @@ export default function DesktopToolPage({ tool, onBack }) {
             );
           })}
         </div>
+        {family === "mac" && available.includes("macIntel") && (
+          <p style={{ color: TT.textDim, fontSize: 12.5, marginTop: 12, lineHeight: 1.6 }}>
+            Not sure which Mac you have? Click the Apple menu (top-left corner) → <b>About This Mac</b>. If it says <b>Chip: Apple M1</b> (or M2, M3, M4…) pick <b>Mac</b>. If it says <b>Processor: Intel</b> pick <b>Mac (Intel)</b>.
+          </p>
+        )}
       </div>
 
       {/* hero */}
