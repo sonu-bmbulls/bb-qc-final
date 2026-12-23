@@ -12,10 +12,7 @@ name: Build BB MP3 Converter (Windows + Mac)
 
 on:
   push:
-    branches: [main, studio-v2]
-    paths:
-      - "desktop/mp3-converter/**"
-      - ".github/workflows/mp3-converter.yml"
+    branches: [main, studio-v2, "test/mp3-build"]   # test branch: builds + tests only, never publishes
   workflow_dispatch:
 
 permissions:
