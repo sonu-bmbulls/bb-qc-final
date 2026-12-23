@@ -44,19 +44,19 @@ export const TOOLS = [
       windows: {
         url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Setup.exe`,
         fileName: "BB-YT-Downloader-Setup.exe",
-        size: "≈ 160 MB",
+        size: "≈ 105 MB",
         requirement: "Windows 10 or Windows 11",
       },
       mac: {
         url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Mac.dmg`,
         fileName: "BB-YT-Downloader-Mac.dmg",
-        size: "≈ 155 MB",
+        size: "≈ 130 MB",
         requirement: "Mac with an Apple chip (M1, M2, M3, M4 or newer)",
       },
       macIntel: {
         url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Mac-Intel.dmg`,
         fileName: "BB-YT-Downloader-Mac-Intel.dmg",
-        size: "≈ 150 MB",
+        size: "≈ 140 MB",
         requirement: "Mac with an Intel chip (macOS 13 or newer)",
       },
     },
@@ -110,13 +110,13 @@ export const TOOLS = [
       mac: {
         url: `${RELEASES}/mp3-converter/BB-MP3-Converter-Mac.dmg`,
         fileName: "BB-MP3-Converter-Mac.dmg",
-        size: "≈ 40 MB",
+        size: "≈ 45 MB",
         requirement: "Mac with an Apple chip (M1, M2, M3, M4 or newer)",
       },
       macIntel: {
         url: `${RELEASES}/mp3-converter/BB-MP3-Converter-Mac-Intel.dmg`,
         fileName: "BB-MP3-Converter-Mac-Intel.dmg",
-        size: "≈ 40 MB",
+        size: "≈ 50 MB",
         requirement: "Mac with an Intel chip (macOS 13 or newer)",
       },
     },
