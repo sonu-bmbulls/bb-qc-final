@@ -1,0 +1,210 @@
+name: Build BB MP3 Converter (Windows + Mac)
+
+# Builds the Windows installer and the Mac .dmg files and publishes them to the rolling
+# GitHub release "mp3-converter". The website's Download buttons always point at:
+#   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/mp3-converter/BB-MP3-Converter-Setup.exe
+#   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/mp3-converter/BB-MP3-Converter-Mac.dmg         (Apple chip)
+#   https://github.com/sonu-bmbulls/bb-qc-final/releases/download/mp3-converter/BB-MP3-Converter-Mac-Intel.dmg   (Intel Mac)
+#
+# Every build is tested before it is published: unit tests, then a REAL conversion of
+# 41 files through the finished app. Publishing only happens from main / studio-v2;
+# "Run workflow" on any other branch builds and tests without replacing the downloads.
+
+on:
+  push:
+    branches: [main, studio-v2]
+    paths:
+      - "desktop/mp3-converter/**"
+      - ".github/workflows/mp3-converter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop/mp3-converter
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read version
+        id: ver
+        run: |
+          $v = (Select-String -Path app.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v"
+
+      - name: Download bundled tool (ffmpeg)
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          New-Item -ItemType Directory -Force bin, tmp | Out-Null
+          # A fixed, official release build (the same files "winget install ffmpeg" gives),
+          # NOT a nightly - Windows Smart App Control blocks brand-new unknown files.
+          Invoke-WebRequest "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip" -OutFile tmp/ffmpeg.zip
+          Expand-Archive tmp/ffmpeg.zip -DestinationPath tmp/ffmpeg
+          Get-ChildItem tmp/ffmpeg -Recurse -Include ffmpeg.exe, ffprobe.exe | Copy-Item -Destination bin
+          Get-ChildItem bin | Format-Table Name, Length
+          bin/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+          $enc = (bin/ffmpeg.exe -hide_banner -encoders) -join "`n"
+          if ($enc -notmatch " libmp3lame ") { throw "ffmpeg build is missing the MP3 encoder" }
+
+      - name: Unit tests
+        run: |
+          $env:PATH = "$PWD\bin;$env:PATH"
+          python -m unittest discover -s tests -v
+
+      - name: Build app (PyInstaller)
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          pyinstaller --noconfirm --clean --onedir --windowed `
+            --name "BB MP3 Converter" --icon icon.ico `
+            --add-data "ui.html;." app.py
+          New-Item -ItemType Directory -Force "dist/BB MP3 Converter/bin" | Out-Null
+          Copy-Item bin/ffmpeg.exe "dist/BB MP3 Converter/bin"      # ffprobe is only needed by the tests
+
+      - name: Real conversion test (41 files) on the built app
+        run: |
+          $p = Start-Process -FilePath "dist/BB MP3 Converter/BB MP3 Converter.exe" -ArgumentList "--no-window" -PassThru
+          Start-Sleep -Seconds 6
+          $html = Invoke-WebRequest -Uri "http://127.0.0.1:47822/" -UseBasicParsing
+          if ($html.Content -notmatch "MP3 Converter") { throw "UI not served" }
+          python tests/e2e_convert.py bin
+          $code = $LASTEXITCODE
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if ($code -ne 0) {
+            Get-Content "$env:APPDATA\BB Studio\mp3-converter.log" -Tail 60
+            throw "conversion test failed"
+          }
+
+      - name: Build installer (Inno Setup)
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" installer.iss
+          Get-ChildItem output | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BB-MP3-Converter-Setup
+          path: desktop/mp3-converter/output/BB-MP3-Converter-Setup.exe
+
+      - name: Publish to release "mp3-converter"
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/studio-v2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "mp3-converter"
+          $notes = "BB MP3 Converter v${{ steps.ver.outputs.version }}. Windows 10/11: BB-MP3-Converter-Setup.exe. Mac with Apple chip (M1 or newer): BB-MP3-Converter-Mac.dmg. Intel Mac: BB-MP3-Converter-Mac-Intel.dmg."
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "BB MP3 Converter" --notes $notes --target "${{ github.sha }}" --latest=false
+          }
+          gh release upload $tag output/BB-MP3-Converter-Setup.exe --clobber
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple chip
+            runner: macos-latest          # Apple Silicon (arm64)
+            ffmpeg_arch: arm64
+            dmg: BB-MP3-Converter-Mac.dmg
+          - name: Intel
+            runner: macos-15-intel        # Intel (x86_64)
+            ffmpeg_arch: amd64
+            dmg: BB-MP3-Converter-Mac-Intel.dmg
+    name: mac (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop/mp3-converter
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download bundled tool (ffmpeg)
+        run: |
+          set -euo pipefail
+          mkdir -p bin tmp
+          curl -fsSL -o tmp/ffmpeg.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/${{ matrix.ffmpeg_arch }}/release/ffmpeg.zip"
+          curl -fsSL -o tmp/ffprobe.zip "https://ffmpeg.martin-riedl.de/redirect/latest/macos/${{ matrix.ffmpeg_arch }}/release/ffprobe.zip"
+          unzip -o -q tmp/ffmpeg.zip -d bin
+          unzip -o -q tmp/ffprobe.zip -d bin
+          chmod +x bin/*
+          xattr -cr bin
+          # Apple Silicon only runs signed code: keep real signatures, ad-hoc sign the rest
+          for f in bin/*; do codesign -v "$f" 2>/dev/null || codesign --force -s - "$f"; done
+          file bin/*
+          bin/ffmpeg -hide_banner -version | head -1
+          bin/ffmpeg -hide_banner -encoders | grep -q " libmp3lame " || { echo "ffmpeg build is missing the MP3 encoder"; exit 1; }
+
+      - name: Unit tests
+        run: PATH="$PWD/bin:$PATH" python -m unittest discover -s tests -v
+
+      - name: Build app (PyInstaller)
+        run: |
+          python -m pip install --upgrade pip pyinstaller pywebview pillow
+          pyinstaller --noconfirm --clean --windowed \
+            --name "BB MP3 Converter" --icon icon.png \
+            --osx-bundle-identifier com.bbstudio.mp3converter \
+            --add-data "ui.html:." app.py
+          APP="dist/BB MP3 Converter.app"
+          mkdir -p "$APP/Contents/MacOS/bin"
+          cp bin/ffmpeg "$APP/Contents/MacOS/bin/"                 # ffprobe is only needed by the tests
+          codesign --force -s - "$APP"
+          codesign -v "$APP" && echo "signature ok"
+
+      - name: Real conversion test (41 files) on the built app
+        run: |
+          "dist/BB MP3 Converter.app/Contents/MacOS/BB MP3 Converter" --no-window &
+          PID=$!
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:47822/api/state >/dev/null; then break; fi
+            sleep 1
+          done
+          PAGE=$(curl -fs http://127.0.0.1:47822/)
+          [[ "$PAGE" == *"MP3 Converter"* ]] || { echo "UI not served"; exit 1; }
+          CODE=0
+          python tests/e2e_convert.py bin || CODE=$?
+          kill $PID || true
+          if [ "$CODE" != "0" ]; then tail -60 "$HOME/Library/Application Support/BB Studio/mp3-converter.log" || true; exit 1; fi
+
+      - name: Build .dmg
+        run: |
+          mkdir -p dmg output
+          cp -R "dist/BB MP3 Converter.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "BB MP3 Converter" -srcfolder dmg -ov -format UDZO "output/${{ matrix.dmg }}"
+          ls -la output
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BB-MP3-Converter-Mac-${{ matrix.ffmpeg_arch }}
+          path: desktop/mp3-converter/output/${{ matrix.dmg }}
+
+      - name: Publish to release "mp3-converter"
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/studio-v2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view mp3-converter >/dev/null 2>&1 || \
+            gh release create mp3-converter --title "BB MP3 Converter" --notes "BB MP3 Converter" --target "${{ github.sha }}" --latest=false || true
+          gh release upload mp3-converter "output/${{ matrix.dmg }}" --clobber

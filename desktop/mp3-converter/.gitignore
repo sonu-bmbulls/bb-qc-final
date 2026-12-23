@@ -1,0 +1,8 @@
+bin/
+tmp/
+dist/
+build/
+output/
+*.spec
+__pycache__/
+dmg/

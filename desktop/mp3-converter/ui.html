@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BB MP3 Converter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0a0608; --panel:rgba(255,255,255,0.03); --border:rgba(255,255,255,0.08);
+    --hot:rgba(220,38,38,0.4); --red:#dc2626; --red2:#ef4444; --redl:#fca5a5; --tint:rgba(220,38,38,0.09);
+    --dim:rgba(255,255,255,0.45); --mute:rgba(255,255,255,0.68); --green:#10b981; --amber:#f59e0b;
+    --grad:linear-gradient(135deg,#dc2626,#7f1d1d);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;
+       background-image:radial-gradient(ellipse at top,rgba(220,38,38,0.10),transparent 60%)}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 22px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 14px rgba(220,38,38,.35)}
+  .brand b{font-size:18px;display:block}
+  .brand small{color:var(--dim);font-size:12px}
+  .chip{font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--border);border-radius:20px;padding:5px 11px;display:flex;gap:7px;align-items:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:#94a3b8}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px}
+  .step{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:800;font-size:15px}
+  .num{width:26px;height:26px;border-radius:50%;background:var(--tint);border:1px solid var(--hot);color:var(--redl);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .hint{color:var(--dim);font-size:12.5px;font-weight:500;margin-left:auto}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button{font-family:inherit;cursor:pointer}
+  .btn{padding:12px 18px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--mute);font-weight:700;font-size:14px}
+  .btn:hover{border-color:var(--hot);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .add{flex:1;min-width:200px;padding:18px;border-radius:14px;border:1.5px dashed var(--hot);background:var(--tint);color:#fff;font-weight:800;font-size:15px;text-align:left;display:flex;gap:12px;align-items:center}
+  .add:hover{border-style:solid}
+  .add .ic{font-size:26px}
+  .add span{display:block;color:var(--dim);font-size:12.5px;font-weight:500;margin-top:2px}
+  .add:disabled{opacity:.4;cursor:not-allowed}
+  .big{width:100%;padding:17px;border-radius:14px;border:none;background:var(--grad);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(220,38,38,.35)}
+  .big:disabled{background:rgba(255,255,255,0.07);box-shadow:none;color:var(--dim);cursor:not-allowed}
+  .q{display:flex;gap:8px;flex-wrap:wrap}
+  .qb{flex:1;min-width:140px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,0.03);color:#fff;font-weight:800;font-size:15px;text-align:left}
+  .qb small{display:block;font-weight:600;color:var(--dim);font-size:11.5px;margin-top:2px}
+  .qb.on{border-color:var(--red2);background:var(--tint)}
+  .toggle{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font-size:14px;font-weight:700;margin-top:14px}
+  .sw{width:46px;height:26px;border-radius:20px;background:rgba(255,255,255,0.12);position:relative;flex-shrink:0;transition:.2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .toggle.on .sw{background:var(--red)}
+  .toggle.on .sw::after{left:23px}
+  .folder{display:flex;align-items:center;gap:10px}
+  .folder .p{flex:1;font-size:13px;color:var(--mute);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:11px 13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+  .err{background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.4);color:#fecaca;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px;line-height:1.5}
+  .list{margin-top:14px;max-height:270px;overflow-y:auto;border:1px solid var(--border);border-radius:12px}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--border);font-size:13.5px}
+  .item:first-child{border-top:none}
+  .item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .s{font-size:12px;font-weight:700;color:var(--dim);flex-shrink:0;max-width:55%;text-align:right}
+  .item.done .s{color:var(--green)} .item.error .s{color:var(--redl)} .item.working .s{color:var(--amber)}
+  .item .x{color:var(--dim);background:none;border:none;font-size:15px;padding:0 4px}
+  .item .x:hover{color:#fff}
+  .more{padding:9px 12px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--border);text-align:center}
+  .count{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13.5px;color:var(--mute);font-weight:700}
+  .link{background:none;border:none;color:var(--redl);font-weight:700;font-size:12.5px}
+  .bar{height:14px;border-radius:10px;background:rgba(255,255,255,0.07);overflow:hidden;margin:16px 0 10px}
+  .bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:10px;transition:width .4s}
+  .stats{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+  .done{text-align:center;padding:6px 0}
+  .done .big-ic{font-size:54px}
+  .done h2{font-size:26px;margin:8px 0 6px}
+  .done p{color:var(--mute);font-size:14px;line-height:1.5}
+  .center{text-align:center}
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--dim);font-size:11.5px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">BB</div>
+      <div><b>MP3 Converter</b><small>BB Studio · <span id="ver"></span></small></div>
+    </div>
+    <div class="chip" id="status"><span class="dot"></span><span>Starting…</span></div>
+  </header>
+
+  <div id="problem" class="err hidden" style="margin:0 0 14px"></div>
+
+  <!-- form -->
+  <div id="form">
+    <div class="card">
+      <div class="step"><span class="num">1</span>Add your files <span class="hint">Any number of video or audio files</span></div>
+      <div class="row">
+        <button class="add" id="addFiles"><span class="ic">➕</span><div>Add files<span>Pick one file or many</span></div></button>
+        <button class="add" id="addFolder"><span class="ic">📁</span><div>Add a whole folder<span>Takes every video and audio file inside</span></div></button>
+      </div>
+      <div id="addMsg" class="err hidden"></div>
+      <div id="listWrap" class="hidden">
+        <div class="count"><span id="count"></span><button class="link" id="clear">Remove all</button></div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="num">2</span>Pick the sound quality</div>
+      <div class="q">
+        <button class="qb" data-q="320">320 kbps<small>Best quality · Recommended</small></button>
+        <button class="qb" data-q="192">192 kbps<small>Good · smaller files</small></button>
+        <button class="qb" data-q="128">128 kbps<small>OK · smallest files</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="num">3</span>Where should the MP3 files go?</div>
+      <div class="folder" id="folderRow">
+        <div class="p" id="folder"></div>
+        <button class="btn" id="change">Change folder</button>
+      </div>
+      <div class="toggle" id="beside"><span class="sw"></span>Save each MP3 next to its original file instead</div>
+    </div>
+
+    <button class="big" id="go" disabled>🎵 Add files to start</button>
+    <div id="goErr" class="err hidden"></div>
+  </div>
+
+  <!-- progress -->
+  <div id="progress" class="card hidden">
+    <div class="step" id="ptitle">Making your MP3 files…</div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="stats"><span id="pleft"></span><span id="pright"></span></div>
+    <div class="list" id="plist"></div>
+    <div class="center" style="margin-top:16px"><button class="btn" id="cancel">✖ Stop</button></div>
+  </div>
+
+  <!-- done -->
+  <div id="done" class="card hidden">
+    <div class="done">
+      <div class="big-ic" id="dicon">✅</div>
+      <h2 id="dtitle">Done!</h2>
+      <p id="dtext"></p>
+    </div>
+    <div class="list hidden" id="dlist"></div>
+    <div class="row" style="margin-top:16px;justify-content:center">
+      <button class="btn" id="openf">📂 Open the folder</button>
+      <button class="btn" id="again">➕ Convert more files</button>
+    </div>
+  </div>
+
+  <footer>Everything happens on your own computer. Your files are never uploaded.</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+let S = null;          // last state from the app
+let view = "form";     // form | progress | done
+let pollTimer = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong.");
+  return j;
+}
+function fmtTime(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return m ? m + " min " + (s % 60) + " s" : s + " s"; }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+
+function rowHtml(i, removable) {
+  const label = i.state === "done" ? "✔ Done" : i.state === "error" ? "✖ " + esc(i.error || "Failed")
+    : i.state === "working" ? Math.round(i.percent) + "%" : "Waiting";
+  return `<div class="item ${i.state}"><span class="n" title="${esc(i.name)}">${esc(i.name)}</span><span class="s">${label}</span>` +
+    (removable ? `<button class="x" data-id="${i.id}" title="Remove">✕</button>` : "") + `</div>`;
+}
+function listHtml(s, removable) {
+  return s.rows.map((i) => rowHtml(i, removable)).join("") + (s.more ? `<div class="more">…and ${s.more} more</div>` : "");
+}
+
+function render() {
+  const s = S; if (!s) return;
+  $("ver").textContent = "v" + s.version;
+  const dot = $("status").querySelector(".dot"), txt = $("status").querySelector("span:last-child");
+  if (s.problem) { $("problem").textContent = "⚠️ " + s.problem; show("problem"); dot.style.background = "#ef4444"; txt.textContent = "Blocked"; }
+  else { show("problem", false); dot.style.background = "#10b981"; dot.style.boxShadow = "0 0 8px #10b981"; txt.textContent = s.running ? "Working…" : "Ready"; }
+
+  show("form", view === "form"); show("progress", view === "progress"); show("done", view === "done");
+  const c = s.counts;
+  if (view === "form") {
+    const todo = c.waiting + c.error;
+    show("listWrap", c.total > 0);
+    $("count").textContent = plural(c.total, "file", "files") + " added";
+    $("list").innerHTML = listHtml(s, true);
+    document.querySelectorAll(".qb").forEach((b) => b.classList.toggle("on", +b.dataset.q === s.quality));
+    $("folder").textContent = s.folder;
+    $("beside").classList.toggle("on", s.beside);
+    $("folderRow").style.opacity = s.beside ? 0.4 : 1;
+    $("go").disabled = !todo || !!s.problem;
+    $("go").textContent = todo ? `🎵 Turn ${plural(todo, "file", "files")} into MP3` : "🎵 Add files to start";
+  }
+  if (view === "progress") {
+    const finished = c.done + c.error;
+    $("bar").querySelector("i").style.width = s.percent + "%";
+    $("pleft").textContent = `${finished} of ${c.total} done` + (c.error ? ` · ${c.error} failed` : "");
+    const left = s.percent > 3 ? s.seconds * (100 - s.percent) / s.percent : null;
+    $("pright").textContent = left === null ? "" : "About " + fmtTime(left) + " left";
+    $("plist").innerHTML = listHtml(s, false);
+  }
+  if (view === "done") {
+    const ok = c.done, bad = c.error, stopped = s.cancelled;
+    $("dicon").textContent = stopped ? "⏹️" : bad && !ok ? "⚠️" : "✅";
+    $("dtitle").textContent = stopped ? "Stopped" : bad && !ok ? "Nothing could be converted" : "Done!";
+    $("dtext").textContent = (ok ? plural(ok, "MP3 file is", "MP3 files are") + " ready" + (s.beside ? ", next to the original files." : " in your folder.") : "") +
+      (bad ? " " + plural(bad, "file", "files") + " could not be converted (see below)." : "") +
+      (stopped && c.waiting ? " " + plural(c.waiting, "file was", "files were") + " not done yet." : "") +
+      (ok && s.seconds ? " Took " + fmtTime(s.seconds) + "." : "");
+    const fails = s.rows.filter((i) => i.state === "error");
+    show("dlist", fails.length > 0);
+    $("dlist").innerHTML = fails.map((i) => rowHtml(i, false)).join("");
+    show("openf", !s.beside && ok > 0);
+  }
+}
+
+async function refresh() { try { S = await api("/api/state"); render(); } catch { /* app closing */ } }
+async function poll() {
+  clearTimeout(pollTimer);
+  await refresh();
+  if (S && S.running) pollTimer = setTimeout(poll, 700);
+  else if (view === "progress") { view = "done"; render(); }
+}
+function addMsg(r, what) {
+  const el = $("addMsg");
+  if (r.added === 0 && (r.skipped > 0 || what === "folder" && r.picked)) {
+    el.textContent = r.skipped ? "Nothing new was added. Those files are already in the list, or they are not video / audio files."
+                               : "That folder has no video or audio files in it.";
+    show("addMsg");
+  } else show("addMsg", false);
+}
+
+$("addFiles").onclick = async () => { $("addFiles").disabled = true; try { const r = await api("/api/add-files", {}); S = r; addMsg(r, "files"); render(); } catch (e) { alertErr(e.message); } $("addFiles").disabled = false; };
+$("addFolder").onclick = async () => { $("addFolder").disabled = true; try { const r = await api("/api/add-folder", {}); S = r; addMsg(r, "folder"); render(); } catch (e) { alertErr(e.message); } $("addFolder").disabled = false; };
+$("clear").onclick = async () => { S = await api("/api/clear", {}); render(); };
+$("list").onclick = async (e) => { const id = e.target.dataset && e.target.dataset.id; if (id) { S = await api("/api/remove", { id: +id }); render(); } };
+document.querySelectorAll(".qb").forEach((b) => b.onclick = async () => { S = await api("/api/settings", { quality: +b.dataset.q }); render(); });
+$("beside").onclick = async () => { S = await api("/api/settings", { beside: !S.beside }); render(); };
+$("change").onclick = async () => { $("change").disabled = true; try { S = await api("/api/pick-folder", {}); render(); } catch {} $("change").disabled = false; };
+function alertErr(msg) { $("goErr").textContent = msg; show("goErr"); }
+$("go").onclick = async () => {
+  show("goErr", false);
+  try { S = await api("/api/start", { quality: S.quality, beside: S.beside }); view = "progress"; render(); poll(); }
+  catch (e) { alertErr(e.message); refresh(); }
+};
+$("cancel").onclick = async () => { await api("/api/cancel", {}).catch(() => {}); };
+$("openf").onclick = () => api("/api/open-folder", {});
+$("again").onclick = async () => { S = await api("/api/clear", { finished: true }); view = "form"; render(); };
+
+setInterval(() => fetch("/api/ping", { method: "POST" }).catch(() => {}), 5000);
+addEventListener("pagehide", () => navigator.sendBeacon("/api/bye"));
+
+(async () => { await refresh(); if (S && S.running) { view = "progress"; render(); poll(); } })();
+</script>
+</body>
+</html>
