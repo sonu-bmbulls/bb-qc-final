@@ -1,0 +1,34 @@
+[source] state: {'app': 'BB YT Downloader', 'version': '1.0.0', 'folder': 'C:\\Users\\runneradmin\\Downloads\\BB Studio', 'update': 'ok', 'ytdlp': '2026.12.12', 'encoder': 'libx264', 'job': {'state': 'idle'}}
+info short: {'title': None, 'duration': None, 'heights': None, 'HTTPERR': 400, 'body': '{"error": "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."}', 'EXC': None}
+info long: {'title': None, 'duration': None, 'heights': None, 'HTTPERR': 400, 'body': '{"error": "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."}', 'EXC': None}
+
+##### [source] TEST A full video (no clip)
+start -> {'ok': True}
+     0.0s  running  0%  Downloading…  
+     3.0s  error  0%  Downloading…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT A full video (no clip): state=error file=None probe=None took=3s
+
+##### [source] TEST B clip video 1080 premiere
+start -> {'ok': True}
+     0.0s  running  0%  Starting…  
+     1.0s  running  0%  Cutting and downloading your clip…  
+     3.1s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT B clip video 1080 premiere: state=error file=None probe=None took=3s
+
+##### [source] TEST C clip video 1080 no-premiere
+start -> {'ok': True}
+     0.0s  running  0%  Cutting and downloading your clip…  
+     3.1s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT C clip video 1080 no-premiere: state=error file=None probe=None took=3s
+
+##### [source] TEST D clip audio mp3
+start -> {'ok': True}
+     0.0s  running  0%  Cutting and downloading your clip…  
+     3.1s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT D clip audio mp3: state=error file=None probe=None took=3s
+
+##### [source] TEST E clip video 4K premiere
+start -> {'ok': True}
+     0.0s  running  0%  Cutting and downloading your clip…  
+     3.0s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT E clip video 4K premiere: state=error file=None probe=None took=3s

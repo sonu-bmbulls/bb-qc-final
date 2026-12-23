@@ -1,0 +1,116 @@
+546 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+548 INFO: Python: 3.12.10
+570 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+570 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+570 INFO: wrote D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\BB YT Downloader.spec
+572 INFO: Removing temporary files and cleaning cache in C:\Users\runneradmin\AppData\Local\pyinstaller
+1945 INFO: Module search paths (PYTHONPATH):
+['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\pyinstaller.exe',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\bb-qc-final\\bb-qc-final\\desktop\\yt-downloader']
+2224 INFO: Appending 'datas' from .spec
+2250 INFO: checking Analysis
+2250 INFO: Building Analysis because Analysis-00.toc is non existent
+2250 INFO: Looking for Python shared library...
+2250 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+2250 INFO: Running Analysis Analysis-00.toc
+2250 INFO: Target bytecode optimization level: 0
+2250 INFO: Initializing module dependency graph...
+2250 INFO: Initializing module graph hook caches...
+2262 INFO: Analyzing modules for base_library.zip ...
+3038 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3127 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4468 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4687 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+6203 INFO: Caching module dependency graph...
+6233 INFO: Analyzing D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\app.py
+6546 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+6650 INFO: Processing standard module hook 'hook-certifi.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+6689 INFO: Processing standard module hook 'hook-yt_dlp.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\yt_dlp\\__pyinstaller'
+6795 WARNING: collect_data_files - skipping data collection for module 'curl_cffi' as it is not a package.
+7001 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7016 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7230 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7238 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7499 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7708 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8734 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+13757 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+13759 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+14785 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+14827 INFO: Analyzing hidden import 'yt_dlp.__main__'
+14829 INFO: Analyzing hidden import 'yt_dlp.__pyinstaller'
+14829 INFO: Analyzing hidden import 'yt_dlp.__pyinstaller.hook-yt_dlp'
+14979 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+14979 INFO: SetuptoolsInfo: initializing cached setuptools info...
+15387 INFO: Setuptools: 'importlib_metadata' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.importlib_metadata'!
+15394 INFO: Processing standard module hook 'hook-setuptools.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+15402 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15423 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15425 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+15432 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15432 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+15547 INFO: Processing standard module hook 'hook-_osx_support.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+15551 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15561 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15834 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+15836 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15842 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15842 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+16260 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16260 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+16734 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16734 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+16780 INFO: Processing standard module hook 'hook-setuptools._vendor.importlib_metadata.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+16798 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16798 INFO: Setuptools: 'zipp' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.zipp'!
+16819 INFO: Processing standard module hook 'hook-win32ctypes.core.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+17526 INFO: Analyzing hidden import 'yt_dlp.compat._deprecated'
+17528 INFO: Analyzing hidden import 'yt_dlp.compat._legacy'
+17534 INFO: Analyzing hidden import 'yt_dlp.utils._deprecated'
+17536 INFO: Analyzing hidden import 'yt_dlp.utils._legacy'
+17544 INFO: Processing module hooks (post-graph stage)...
+17663 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+17687 INFO: Performing binary vs. data reclassification (2005 entries)
+18598 INFO: Looking for ctypes DLLs
+18690 INFO: Analyzing run-time hooks ...
+18696 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+18698 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+18700 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+18702 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+18704 INFO: Including run-time hook 'pyi_rth__tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+18761 INFO: Creating base_library.zip...
+18779 INFO: Looking for dynamic libraries
+19221 INFO: Extra DLL search directories (AddDllDirectory): []
+19222 INFO: Extra DLL search directories (PATH): []
+19897 INFO: Warnings written to D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\build\BB YT Downloader\warn-BB YT Downloader.txt
+19989 INFO: Graph cross-reference written to D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\build\BB YT Downloader\xref-BB YT Downloader.html
+20072 INFO: checking PYZ
+20072 INFO: Building PYZ because PYZ-00.toc is non existent
+20072 INFO: Building PYZ (ZlibArchive) D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\build\BB YT Downloader\PYZ-00.pyz
+20912 INFO: Building PYZ (ZlibArchive) D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\build\BB YT Downloader\PYZ-00.pyz completed successfully.
+20942 INFO: checking PKG
+20942 INFO: Building PKG because PKG-00.toc is non existent
+20942 INFO: Building PKG (CArchive) BB YT Downloader.pkg
+20978 INFO: Building PKG (CArchive) BB YT Downloader.pkg completed successfully.
+20979 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+20979 INFO: checking EXE
+20979 INFO: Building EXE because EXE-00.toc is non existent
+20979 INFO: Building EXE from EXE-00.toc
+20979 INFO: Copying bootloader EXE to D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\build\BB YT Downloader\BB YT Downloader.exe
+20981 INFO: Copying icon to EXE
+20981 INFO: Copying 0 resources to EXE
+20981 INFO: Embedding manifest in EXE
+20983 INFO: Appending PKG archive to EXE
+20989 INFO: Fixing EXE headers
+21056 INFO: Building EXE from EXE-00.toc completed successfully.
+21071 INFO: checking COLLECT
+21071 INFO: Building COLLECT because COLLECT-00.toc is non existent
+21071 INFO: Building COLLECT COLLECT-00.toc
+22471 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+22503 INFO: Build complete! The results are available in: D:\a\bb-qc-final\bb-qc-final\desktop\yt-downloader\dist
+Adding imports: ['yt_dlp.compat._legacy', 'yt_dlp.compat._deprecated', 'yt_dlp.utils._legacy', 'yt_dlp.utils._deprecated', 'Cryptodome', 'mutagen', 'brotli', 'certifi', 'secretstorage', 'curl_cffi']
