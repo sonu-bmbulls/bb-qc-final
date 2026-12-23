@@ -89,6 +89,7 @@
   </header>
 
   <!-- FORM -->
+  <div id="problem" class="err hidden" style="margin:0 0 14px"></div>
   <div id="form">
     <div class="card">
       <div class="step"><span class="num">1</span>Paste the YouTube link</div>
@@ -203,6 +204,8 @@ async function loadState() {
     if (s.update === "checking") { dot.style.background = "#94a3b8"; txt.textContent = "Updating engine…"; setTimeout(loadState, 2500); }
     else if (s.update === "ok") { dot.style.background = "#10b981"; dot.style.boxShadow = "0 0 8px #10b981"; txt.textContent = "Ready"; }
     else { dot.style.background = "#f59e0b"; txt.textContent = "Ready (update skipped)"; }
+    if (s.problem) { $("problem").textContent = "⚠️ " + s.problem; show("problem"); dot.style.background = "#ef4444"; dot.style.boxShadow = "0 0 8px #ef4444"; txt.textContent = "Blocked"; }
+    else show("problem", false);
     if (s.job && s.job.state === "running") { showProgress(); poll(); }
   } catch { setTimeout(loadState, 1500); }
 }

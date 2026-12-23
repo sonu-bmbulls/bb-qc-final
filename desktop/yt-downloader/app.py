@@ -20,6 +20,7 @@ How it works
 Run from source:  python app.py      (tools are looked up in ./bin, then PATH)
 """
 
+import errno
 import json
 import os
 import re
@@ -37,7 +38,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 APP_NAME = "BB YT Downloader"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PORT = 47821
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
@@ -229,8 +230,25 @@ def hms_to_sec(t):
 
 
 # ── friendly errors ──────────────────────────────────────────────────────────
+BLOCKED_MSG = (
+    ("Windows security (Smart App Control) is blocking the video tool inside this app, "
+     "so downloads can't be finished on this PC. Please tell the BB team.")
+    if IS_WIN else
+    ("Your Mac's security is blocking the video tool inside this app, so downloads can't be "
+     "finished. Close the app, open it again, and if this message comes back tell the BB team."))
+MISSING_MSG = ("A part of this app is missing or damaged. Please download BB YT Downloader again "
+               "from the BB Studio website and install it over this one.")
+BOT_MSG = ("YouTube is asking this internet connection to prove it is not a robot, so it is not "
+           "giving the video right now. Try a different internet connection (for example a phone "
+           "hotspot), or try again later. If it keeps happening, tell the BB team.")
+
+
 def friendly_error(text):
     t = (text or "").lower()
+    if "application control policy" in t or "winerror 4551" in t or "winerror 1260" in t:
+        return BLOCKED_MSG
+    if "ffmpeg is not installed" in t or "ffmpeg not found" in t or "ffprobe and ffmpeg not found" in t:
+        return tools_problem(recheck=True) or MISSING_MSG
     if "unsupported url" in t or "is not a valid url" in t:
         return "This doesn't look like a YouTube link. Copy the link again and paste it here."
     if "private video" in t:
@@ -240,7 +258,7 @@ def friendly_error(text):
     if "sign in to confirm your age" in t or "age-restricted" in t:
         return "This video is age-restricted (18+), so it can't be downloaded."
     if "sign in to confirm" in t or "not a bot" in t:
-        return "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."
+        return BOT_MSG
     if "members-only" in t or "join this channel" in t:
         return "This is a members-only video, so it can't be downloaded."
     if "live event" in t or "is live" in t or "premieres in" in t:
@@ -261,8 +279,56 @@ def last_error_line(lines):
     return "\n".join(lines[-5:])
 
 
+# ── are the bundled tools allowed to run? ────────────────────────────────────
+# On 2026-12-19 an editor's Windows blocked the bundled ffmpeg.exe ("Application
+# Control policy", WinError 4551). yt-dlp then reported "ffmpeg is not installed"
+# and the app only said "Something went wrong". So: test the tools ourselves, say
+# plainly what is wrong, and refuse a download BEFORE it wastes 15 minutes.
+_BLOCKED_WINERRORS = (4551,   # ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION (Smart App Control / WDAC)
+                      1260,   # ERROR_ACCESS_DISABLED_BY_POLICY (AppLocker / group policy)
+                      225,    # ERROR_VIRUS_INFECTED (antivirus quarantined it)
+                      5)      # ERROR_ACCESS_DENIED
+
+
+def check_tool(name):
+    """'ok' | 'blocked' (the computer's security refused to start it) | 'missing' | 'broken'"""
+    path = tool(name)
+    try:
+        code, _, _ = run([path, "--version" if name == "deno" else "-version"], timeout=25)
+    except FileNotFoundError:
+        return "missing"
+    except OSError as e:
+        log("tool cannot start", name, path, repr(e))
+        if getattr(e, "winerror", None) in _BLOCKED_WINERRORS or e.errno in (errno.EACCES, errno.EPERM):
+            return "blocked"
+        return "broken"
+    except subprocess.TimeoutExpired:
+        return "broken"
+    if code == 0:
+        return "ok"
+    log("tool exits with", name, code)
+    return "blocked" if (IS_MAC and code in (-9, 137)) else "broken"   # macOS kills blocked binaries
+
+
+def check_tools():
+    STATE["tools"] = {name: check_tool(name) for name in ("ffmpeg", "ffprobe")}
+    log("tools", STATE["tools"])
+    return STATE["tools"]
+
+
+def tools_problem(recheck=False):
+    """Plain-English reason the app cannot finish downloads, or None when all is well."""
+    tools = STATE.get("tools") or {}
+    if not tools or (recheck and any(v != "ok" for v in tools.values())):
+        tools = check_tools()          # a block can be lifted while the app is open
+    bad = set(tools.values()) - {"ok"}
+    if not bad:
+        return None
+    return BLOCKED_MSG if "blocked" in bad else MISSING_MSG
+
+
 # ── background: yt-dlp self update + encoder detection ───────────────────────
-STATE = {"update": "checking", "ytdlp_version": "", "encoder": "libx264"}
+STATE = {"update": "checking", "ytdlp_version": "", "encoder": "libx264", "tools": {}}
 UPDATE_DONE = threading.Event()
 
 
@@ -464,6 +530,9 @@ def start_download(req):
     url = (req.get("url") or "").strip()
     if not YT_RE.search(url):
         raise RuntimeError("This doesn't look like a YouTube link. Copy the link again and paste it here.")
+    problem = tools_problem(recheck=True)     # every download needs ffmpeg (join, cut, MP3)
+    if problem:
+        raise RuntimeError(problem)
     mode = "audio" if req.get("mode") == "audio" else "video"
     height = int(req.get("height") or 1080)
     heights = [int(x) for x in (req.get("heights") or []) if str(x).isdigit()]
@@ -530,7 +599,11 @@ def _run_job(url, mode, height, heights, premiere, start, end, folder):
             JOB.set(state="cancelled", message="Download cancelled.")
         else:
             log("job failed", traceback.format_exc())
-            JOB.set(state="error", error=str(e) or "Something went wrong.")
+            if isinstance(e, OSError):   # a tool could not be started mid-job
+                msg = tools_problem(recheck=True) or friendly_error(str(e))
+            else:
+                msg = str(e) or "Something went wrong."
+            JOB.set(state="error", error=msg)
 
 
 def _download(url, mode, height, heights, premiere, start, end, folder):
@@ -856,7 +929,8 @@ class Handler(BaseHTTPRequestHandler):
             LAST_PING[0] = time.time()
             return self._send(200, {"app": APP_NAME, "version": VERSION, "folder": SETTINGS["folder"],
                                     "update": STATE["update"], "ytdlp": STATE["ytdlp_version"],
-                                    "encoder": STATE["encoder"], "job": JOB.snapshot()})
+                                    "encoder": STATE["encoder"], "problem": tools_problem() or "",
+                                    "job": JOB.snapshot()})
         if self.path.startswith("/api/job"):
             LAST_PING[0] = time.time()
             return self._send(200, JOB.snapshot())
@@ -953,7 +1027,7 @@ def main():
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=update_engine, daemon=True).start()
-    threading.Thread(target=detect_encoder, daemon=True).start()
+    threading.Thread(target=lambda: (check_tools(), detect_encoder()), daemon=True).start()
     url = f"http://127.0.0.1:{port}/"
     if "--no-window" in sys.argv:
         if sys.stdout:  # windowed builds have no console
