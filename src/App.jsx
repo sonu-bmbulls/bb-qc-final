@@ -34,6 +34,31 @@ import { TOOL_BY_STAGE, TOOL_BY_ID } from "./tools/registry.js";
 // ═════════════════════════════════════════════════════════════════════════════
 
 const API_URL = "/api/anthropic/v1/messages";
+
+// ── Team access ───────────────────────────────────────────────────────────────
+// QC Check spends paid AI credits, so the server only answers requests that carry
+// the BB team code (checked on the server against Vercel's TEAM_CODE / ADMIN_CODE
+// — see api/_lib/access.js). The code is typed once and remembered in this
+// browser. The admin code also unlocks the admin view. Nothing secret lives here.
+const CODE_KEY = "bbqc_code";
+const ACCESS = { code: "", role: "" };     // role: "" (locked) | "team" | "admin"
+try { ACCESS.code = localStorage.getItem(CODE_KEY) || ""; } catch { /* ignore */ }
+function authHeaders(extra = {}) { return ACCESS.code ? { ...extra, "x-bb-code": ACCESS.code } : extra; }
+function setAccess(code, role) {
+  ACCESS.code = code || ""; ACCESS.role = role || "";
+  try { if (ACCESS.code) localStorage.setItem(CODE_KEY, ACCESS.code); else localStorage.removeItem(CODE_KEY); } catch { /* ignore */ }
+}
+async function verifyCode(code) {
+  if (import.meta.env.DEV) return { ok: true, role: "admin" };   // local dev server has no lock
+  try {
+    const res = await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.ok) return { ok: true, role: j.role };
+    return { ok: false, status: res.status, message: j?.error?.message || "That code is not right. Check it and try again." };
+  } catch {
+    return { ok: false, status: 0, message: "Can't reach the server. Check your internet and try again." };
+  }
+}
 const API_TEMPERATURE = 0;               // 0 = deterministic-ish output; the single biggest
                                          // lever for run-to-run consistency
 const DEFAULT_MODEL = "claude-sonnet-4-6"; // used by the connectivity probe + as a fallback
@@ -458,7 +483,8 @@ const SCAN_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // reports kept for 7 days
 
 // No login any more (BB Studio is open to anyone with the link). Each browser
 // still gets its own local workspace; "Team" unless a name was set earlier or
-// via the hidden ?as=<name> link (e.g. ?as=sonu unlocks the admin view).
+// via the ?as=<name> link. The name only labels this browser's reports — it gives
+// no extra rights (the admin view needs the admin code, checked on the server).
 const DEFAULT_USER = "Team";
 function loadUser() {
   try {
@@ -519,12 +545,10 @@ function saveMemory(user, mem) {
 function normTerm(s) { return (s || "").trim().toLowerCase(); }
 function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-// ── Admin (same-device) ───────────────────────────────────────────────────────
-// Name-based gate, consistent with the name-only login. NOT real security — any
-// device where someone logs in as "sonu" is admin on THAT browser. Harden later
-// with a PIN if needed. Admin sees every scan stored in THIS browser's IndexedDB.
-const ADMIN_USERS = new Set(["sonu"]);
-function isAdmin(user) { return ADMIN_USERS.has(normalizeUser(user)); }
+// ── Admin ─────────────────────────────────────────────────────────────────────
+// Admin = this browser was unlocked with the ADMIN code (verified by the server).
+// Admin sees every scan stored in THIS browser's IndexedDB.
+function isAdmin() { return ACCESS.role === "admin"; }
 
 // ── QC feedback log (same-device; localStorage) ───────────────────────────────
 // The model-improvement signal: every admin correction is appended here so QC
@@ -950,7 +974,7 @@ async function transcribeAudio(file, signal, onProgress = () => {}) {
     fd.append("model_id", STT_MODEL);
     fd.append("file", wav, `audio_${c}.wav`);
     try {
-      const res = await fetch(STT_URL, { method: "POST", body: fd, signal });
+      const res = await fetch(STT_URL, { method: "POST", headers: authHeaders(), body: fd, signal });
       if (!res.ok) {
         const t = await res.text().catch(() => "");
         console.warn(`[BB QC] STT chunk ${c} failed ${res.status}: ${t.slice(0, 160)}`);
@@ -1029,7 +1053,7 @@ async function checkMusicCopyright(file, signal) {
     const slice = data.subarray(start, Math.min(data.length, start + winLen));
     const buf = await encodeWavMono(slice, sr).arrayBuffer();
     let res;
-    try { res = await fetch(MUSIC_URL, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: buf, signal }); }
+    try { res = await fetch(MUSIC_URL, { method: "POST", headers: authHeaders({ "Content-Type": "audio/wav" }), body: buf, signal }); }
     catch (e) { if (e.name === "AbortError") break; continue; }
     if (res.status === 503) { configured = false; break; }   // not set up
     if (!res.ok) continue;
@@ -1238,7 +1262,7 @@ async function postMessages(body, signal, maxRetries = BATCH_MAX_RETRIES) {
     try {
       res = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         signal,
         body: JSON.stringify(body),
       });
@@ -1251,6 +1275,8 @@ async function postMessages(body, signal, maxRetries = BATCH_MAX_RETRIES) {
     }
 
     if (res.ok) return res;
+    // The server no longer accepts our team code (changed, or never entered) → re-lock.
+    if (res.status === 401) window.dispatchEvent(new Event("bbqc-locked"));
 
     const retryable = res.status === 429 || res.status === 408 || res.status >= 500;
     if (retryable && attempt < maxRetries) {
@@ -2741,23 +2767,15 @@ function estimateScanCost(durationSec, frameW, frameH, mode) {
   return { frames, calls: totalCalls, inputTokens, outputTokens, tokensPerImage, cost, model: cfg.model };
 }
 
-// Quick API connectivity probe used by the upload screen to show a status dot.
+// Status dot. Asks our own server whether the AI key is set up — a FREE check
+// (it used to send a small paid AI request on every page open).
 async function probeApi() {
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: DEFAULT_MODEL,
-        max_tokens: 10,
-        messages: [{ role: "user", content: "Reply with the single word: ok" }],
-      }),
-    });
-    if (res.ok) return { ok: true };
-    const errText = await res.text().catch(() => "");
-    let detail = errText;
-    try { detail = JSON.parse(errText)?.error?.message || errText; } catch {}
-    return { ok: false, status: res.status, detail };
+    const res = await fetch("/api/status");
+    if (res.status === 404 && import.meta.env.DEV) return { ok: true };   // local dev server
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.ok) return { ok: true };
+    return { ok: false, status: res.status, detail: j.detail || "The server is not ready." };
   } catch (e) {
     return { ok: false, detail: e.message };
   }
@@ -3226,7 +3244,46 @@ function IssueCard({ issue, isSelected, onClick, isDone, onToggleDone, onLearnCo
   );
 }
 
-function Nav({ apiStatus, user, isAdminUser, onAdmin, onHome, onQc, section, showApi }) {
+// Shown instead of QC Check until this browser has been unlocked with the team code.
+function TeamCodeGate({ checking, notice, onUnlock }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const submit = async (e) => {
+    e?.preventDefault?.();
+    if (!code.trim() || busy) return;
+    setBusy(true); setErr("");
+    const r = await onUnlock(code.trim());
+    setBusy(false);
+    if (!r.ok) setErr(r.message || "That code is not right. Check it and try again.");
+  };
+  return (
+    <div className="fade-in" style={{ maxWidth: 440, margin: "60px auto", padding: 28, borderRadius: 18, background: "rgba(255,255,255,0.03)", border: `1px solid ${T.border}`, textAlign: "center" }}>
+      <div style={{ fontSize: 40, marginBottom: 10 }}>🔒</div>
+      <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>QC Check is for the BB team</h2>
+      {checking ? (
+        <p style={{ fontSize: 14, color: T.textMute }}>Checking your saved code…</p>
+      ) : (
+        <form onSubmit={submit}>
+          <p style={{ fontSize: 14, color: T.textMute, lineHeight: 1.5, marginBottom: 18 }}>
+            Type the team code once. This browser will remember it.
+          </p>
+          {notice && !err && <p style={{ fontSize: 13, color: T.redLight, marginBottom: 12 }}>{notice}</p>}
+          <input type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Team code" autoFocus autoComplete="off"
+            style={{ width: "100%", padding: "13px 14px", borderRadius: 11, border: `1px solid ${err ? T.borderHot : T.border}`, background: "rgba(0,0,0,0.35)", color: "white", fontSize: 16, fontFamily: "inherit", outline: "none", textAlign: "center", marginBottom: 12 }} />
+          {err && <p style={{ fontSize: 13, color: T.redLight, marginBottom: 12 }}>{err}</p>}
+          <button type="submit" disabled={busy || !code.trim()}
+            style={{ width: "100%", padding: "13px 14px", borderRadius: 11, background: T.gradient, color: "white", fontSize: 15, fontWeight: 800, cursor: busy || !code.trim() ? "default" : "pointer", opacity: busy || !code.trim() ? 0.6 : 1 }}>
+            {busy ? "Checking…" : "Unlock QC Check"}
+          </button>
+          <p style={{ fontSize: 12, color: T.textDim, marginTop: 14 }}>Don't have the code? Ask the BB team.</p>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function Nav({ apiStatus, user, isAdminUser, onAdmin, onHome, onQc, section, showApi, onLock }) {
   const tab = (id, label, onClick) => (
     <button onClick={onClick} style={{ fontSize: 13, fontWeight: 800, color: section === id ? "white" : T.textMute, background: section === id ? "rgba(255,255,255,0.07)" : "transparent", border: `1px solid ${section === id ? T.border : "transparent"}`, borderRadius: 9, padding: "7px 14px", cursor: "pointer" }}>{label}</button>
   );
@@ -3251,6 +3308,9 @@ function Nav({ apiStatus, user, isAdminUser, onAdmin, onHome, onQc, section, sho
             <div style={{ width: 7, height: 7, borderRadius: "50%", background: dotColor, boxShadow: `0 0 8px ${dotColor}` }} />
             <span style={{ fontSize: 12, color: T.textMute }}>{dotLabel}</span>
           </div>}
+          {showApi && onLock && (
+            <button onClick={onLock} title="Lock QC Check on this browser, or switch to another code" style={{ fontSize: 11, fontWeight: 700, color: T.textMute, background: "rgba(255,255,255,0.04)", border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 12px", cursor: "pointer" }}>🔑 Change code</button>
+          )}
           {user && isAdminUser && onAdmin && (
             <button onClick={onAdmin} title="Admin · QC monitor (all scans on this device)" style={{ fontSize: 11, fontWeight: 800, color: T.redLight, background: T.redTint, border: `1px solid ${T.borderHot}`, borderRadius: 8, padding: "6px 12px", cursor: "pointer" }}>🛡 Admin</button>
           )}
@@ -4612,7 +4672,7 @@ function AdminStage({ user, allScans, feedback, loading, onOpen, onBack, onRefre
                       <td style={{ ...td, fontWeight: 700 }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                           <span style={{ width: 24, height: 24, borderRadius: "50%", background: T.gradientPurple, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, textTransform: "uppercase" }}>{(u.name || "?").slice(0, 1)}</span>
-                          {u.name}{isAdmin(u.name) && <span style={{ fontSize: 9, color: T.redLight }}>🛡</span>}
+                          {u.name}
                         </span>
                       </td>
                       <td style={td}>{u.count}</td>
@@ -4809,7 +4869,9 @@ export default function App() {
   const [musicRisk, setMusicRisk] = useState(null);        // pre-upload music copyright check
   const [audioLevels, setAudioLevels] = useState(null);    // audio loudness / peak / balance QC
   const [usageLedger, setUsageLedger] = useState(loadUsageLedger); // ADMIN: actual API cost ledger
-  const admin = isAdmin(user);
+  // Team access: { checked, role, notice }. role "" = locked.
+  const [access, setAccessState] = useState({ checked: !ACCESS.code && !import.meta.env.DEV, role: "", notice: "" });
+  const admin = access.role === "admin";
 
   const fileRef = useRef(null);
   const manualIdRef = useRef(-1);                          // ids for editor-added findings (negative → no clash)
@@ -4832,6 +4894,34 @@ export default function App() {
     probeApi().then(r => { if (!cancelled) setApiStatus({ probed: true, ok: r.ok, detail: r.detail || "" }); });
     return () => { cancelled = true; };
   }, []);
+
+  // ── Team code: re-check the remembered code on load; re-lock if the server refuses it
+  const unlock = useCallback(async (code) => {
+    const r = await verifyCode(code);
+    if (r.ok) { setAccess(code, r.role); setAccessState({ checked: true, role: r.role, notice: "" }); }
+    return r;
+  }, []);
+  const lock = useCallback((notice = "") => {
+    abortRef.current?.abort();
+    setAccess("", "");
+    setAccessState({ checked: true, role: "", notice: typeof notice === "string" ? notice : "" });
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    if (ACCESS.code || import.meta.env.DEV) {
+      verifyCode(ACCESS.code).then((r) => {
+        if (cancelled) return;
+        if (r.ok) { ACCESS.role = r.role; setAccessState({ checked: true, role: r.role, notice: "" }); }
+        else {
+          if (r.status === 401) setAccess("", "");          // code was changed → forget it
+          setAccessState({ checked: true, role: "", notice: r.status === 401 ? "The team code was changed. Please type the new one." : r.message });
+        }
+      });
+    }
+    const onLocked = () => lock("The team code was changed. Please type the new one.");
+    window.addEventListener("bbqc-locked", onLocked);
+    return () => { cancelled = true; window.removeEventListener("bbqc-locked", onLocked); };
+  }, [lock]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -5335,15 +5425,21 @@ export default function App() {
     });
   }, [user]);
 
+  // QC Check screens stay hidden until this browser is unlocked with the team code.
+  const isQcStage = !(stage === "home" || stage.startsWith("tool:"));
+  const locked = isQcStage && !access.role;
+  const view = locked ? "locked" : stage;
+
   return (
     <div style={{ minHeight: "100vh", background: T.bg, color: "white" }}>
       <Nav apiStatus={apiStatus} user={user} isAdminUser={admin} onAdmin={openAdmin} onHome={goHome} onQc={goDashboard}
         section={stage === "home" || stage.startsWith("tool:") ? "tools" : "qc"}
-        showApi={!(stage === "home" || stage.startsWith("tool:"))} />
+        showApi={isQcStage} onLock={access.role && !import.meta.env.DEV ? () => lock() : null} />
       <div style={{ maxWidth: 1480, margin: "0 auto", padding: "24px" }}>
         {stage === "home" && <ToolsHome onOpen={openTool} />}
-        {stage.startsWith("tool:") && TOOL_BY_STAGE[stage] && <DesktopToolPage tool={TOOL_BY_STAGE[stage]} onBack={goHome} />}
-        {stage === "dashboard" && (
+        {locked && <TeamCodeGate checking={!access.checked} notice={access.notice} onUnlock={unlock} />}
+        {view.startsWith("tool:") && TOOL_BY_STAGE[stage] && <DesktopToolPage tool={TOOL_BY_STAGE[stage]} onBack={goHome} />}
+        {view === "dashboard" && (
           <DashboardStage
             user={user}
             scans={scans}
@@ -5353,7 +5449,7 @@ export default function App() {
             onDelete={deleteScan}
           />
         )}
-        {stage === "results" && analysisWarning && (
+        {view === "results" && analysisWarning && (
           <div style={{ marginBottom: 16, padding: "12px 16px", borderRadius: 10, background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.4)", display: "flex", gap: 12, alignItems: "flex-start" }}>
             <span style={{ fontSize: 16 }}>⚠️</span>
             <div style={{ flex: 1 }}>
@@ -5370,7 +5466,7 @@ export default function App() {
             )}
           </div>
         )}
-        {stage === "upload" && (
+        {view === "upload" && (
           <UploadStage
             dragOver={dragOver}
             setDragOver={setDragOver}
@@ -5381,7 +5477,7 @@ export default function App() {
             onDashboard={goDashboard}
           />
         )}
-        {stage === "confirm" && (
+        {view === "confirm" && (
           <ConfirmStage
             file={file}
             videoUrl={videoUrl}
@@ -5398,7 +5494,7 @@ export default function App() {
             admin={admin}
           />
         )}
-        {stage === "analyzing" && (
+        {view === "analyzing" && (
           <AnalyzingStage
             file={file}
             phase={analysisPhase}
@@ -5409,7 +5505,7 @@ export default function App() {
             capMs={scanCapMs}
           />
         )}
-        {stage === "results" && (
+        {view === "results" && (
           <ResultsStage
             file={file}
             videoUrl={videoUrl}
@@ -5449,7 +5545,7 @@ export default function App() {
             admin={admin}
           />
         )}
-        {stage === "admin" && admin && (
+        {view === "admin" && admin && (
           <AdminStage
             user={user}
             allScans={allScans}
@@ -5467,7 +5563,7 @@ export default function App() {
           />
         )}
       </div>
-      {showScanDone && stage === "results" && (
+      {showScanDone && view === "results" && (
         <ScanDoneModal
           clean={mistakeCount === 0}
           mistakes={mistakeCount}
