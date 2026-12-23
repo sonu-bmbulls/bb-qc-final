@@ -50,7 +50,7 @@ export const TOOLS = [
       mac: {
         url: `${RELEASES}/yt-downloader/BB-YT-Downloader-Mac.dmg`,
         fileName: "BB-YT-Downloader-Mac.dmg",
-        size: "≈ 130 MB",
+        size: "≈ 125 MB",
         requirement: "Mac with an Apple chip (M1, M2, M3, M4 or newer)",
       },
       macIntel: {
