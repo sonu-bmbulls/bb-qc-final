@@ -1,0 +1,22 @@
+[built] state: {'app': 'BB YT Downloader', 'version': '1.0.0', 'folder': '/Users/runner/Downloads/BB Studio', 'update': 'ok', 'ytdlp': '2026.12.12', 'encoder': 'h264_videotoolbox', 'job': {'state': 'idle'}}
+info short: {'title': None, 'duration': None, 'heights': None, 'HTTPERR': 400, 'body': '{"error": "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."}', 'EXC': None}
+info long: {'title': None, 'duration': None, 'heights': None, 'HTTPERR': 400, 'body': '{"error": "YouTube is blocking downloads for a little while. Please try again in 10-15 minutes."}', 'EXC': None}
+
+##### [built] TEST A full video (no clip)
+start -> {'ok': True}
+     0.0s  running  0%  Downloading…  
+     2.1s  error  0%  Downloading…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT A full video (no clip): state=error file=None probe=None took=2s
+
+##### [built] TEST B clip video 1080 premiere
+start -> {'ok': True}
+     0.0s  running  0%  Cutting and downloading your clip…  
+     3.1s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT B clip video 1080 premiere: state=error file=None probe=None took=3s
+
+##### [built] TEST D clip audio mp3
+start -> {'ok': True}
+     0.0s  running  0%  Starting…  
+     1.0s  running  0%  Cutting and downloading your clip…  
+     3.1s  error  0%  Cutting and downloading your clip…  YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+  RESULT D clip audio mp3: state=error file=None probe=None took=3s

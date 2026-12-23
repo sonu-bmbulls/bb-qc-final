@@ -1,0 +1,123 @@
+102 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+103 INFO: Python: 3.12.10
+117 INFO: Platform: macOS-26.7.3-arm64-arm-64bit
+118 INFO: Python environment: /Library/Frameworks/Python.framework/Versions/3.12
+119 INFO: wrote /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/BB YT Downloader.spec
+125 INFO: Removing temporary files and cleaning cache in /Users/runner/Library/Application Support/pyinstaller
+1304 INFO: Module search paths (PYTHONPATH):
+['/Library/Frameworks/Python.framework/Versions/3.12/lib/python312.zip',
+ '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12',
+ '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/lib-dynload',
+ '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages',
+ '/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader']
+1580 INFO: Appending 'datas' from .spec
+1597 INFO: checking Analysis
+1597 INFO: Building Analysis because Analysis-00.toc is non existent
+1597 INFO: Looking for Python shared library...
+1601 INFO: Using Python shared library: /Library/Frameworks/Python.framework/Versions/3.12/Python
+1601 INFO: Running Analysis Analysis-00.toc
+1602 INFO: Target bytecode optimization level: 0
+1602 INFO: Initializing module dependency graph...
+1603 INFO: Initializing module graph hook caches...
+1619 INFO: Analyzing modules for base_library.zip ...
+2216 INFO: Processing standard module hook 'hook-heapq.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+2308 INFO: Processing standard module hook 'hook-encodings.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+3327 INFO: Processing standard module hook 'hook-math.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+3477 INFO: Processing standard module hook 'hook-pickle.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+4539 INFO: Caching module dependency graph...
+4564 INFO: Analyzing /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py
+4800 INFO: Processing standard module hook 'hook-webbrowser.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+4878 INFO: Processing standard module hook 'hook-certifi.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+4907 INFO: Processing standard module hook 'hook-yt_dlp.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/yt_dlp/__pyinstaller'
+5051 WARNING: collect_data_files - skipping data collection for module 'curl_cffi' as it is not a package.
+5230 INFO: Processing standard module hook 'hook-xml.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+5249 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+5453 INFO: Processing standard module hook 'hook-platform.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+5484 INFO: Processing standard module hook 'hook-sqlite3.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+5725 INFO: Processing standard module hook 'hook-_ctypes.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+5926 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+7058 INFO: Processing standard module hook 'hook-sysconfig.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+7069 INFO: Processing standard module hook 'hook-_osx_support.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+12049 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'
+12051 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+12352 INFO: Processing standard module hook 'hook-_tkinter.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+12392 INFO: Processing standard module hook 'hook-webview.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/webview/__pyinstaller'
+12584 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+12587 INFO: SetuptoolsInfo: initializing cached setuptools info...
+13117 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14584 INFO: Analyzing hidden import 'yt_dlp.__main__'
+14586 INFO: Analyzing hidden import 'yt_dlp.__pyinstaller'
+14587 INFO: Analyzing hidden import 'yt_dlp.__pyinstaller.hook-yt_dlp'
+14645 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14646 INFO: Setuptools: 'importlib_metadata' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.importlib_metadata'!
+14650 INFO: Processing standard module hook 'hook-setuptools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+14662 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14733 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14734 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+14745 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14746 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+14880 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+15155 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+15156 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+15162 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+15163 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+15511 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+15512 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+15961 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+15961 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+16013 INFO: Processing standard module hook 'hook-setuptools._vendor.importlib_metadata.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+16030 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+16031 INFO: Setuptools: 'zipp' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.zipp'!
+16414 INFO: Analyzing hidden import 'yt_dlp.compat._deprecated'
+16423 INFO: Analyzing hidden import 'yt_dlp.compat._legacy'
+16441 INFO: Analyzing hidden import 'yt_dlp.utils._deprecated'
+16448 INFO: Analyzing hidden import 'yt_dlp.utils._legacy'
+16456 INFO: Processing module hooks (post-graph stage)...
+16473 INFO: Processing standard module hook 'hook-_tkinter.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'
+16661 INFO: Performing binary vs. data reclassification (1406 entries)
+17194 INFO: Looking for ctypes DLLs
+17223 WARNING: Library libc.so.6 required via ctypes not found
+17313 INFO: Analyzing run-time hooks ...
+17344 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+17348 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+17350 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+17352 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+17354 INFO: Including run-time hook 'pyi_rth__tkinter.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+17388 INFO: Creating base_library.zip...
+17403 INFO: Looking for dynamic libraries
+17852 INFO: Warnings written to /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/build/BB YT Downloader/warn-BB YT Downloader.txt
+17911 INFO: Graph cross-reference written to /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/build/BB YT Downloader/xref-BB YT Downloader.html
+18082 INFO: checking PYZ
+18082 INFO: Building PYZ because PYZ-00.toc is non existent
+18082 INFO: Building PYZ (ZlibArchive) /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/build/BB YT Downloader/PYZ-00.pyz
+19127 INFO: Building PYZ (ZlibArchive) /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/build/BB YT Downloader/PYZ-00.pyz completed successfully.
+19147 INFO: EXE target arch: arm64
+19147 INFO: Code signing identity: None
+19153 INFO: checking PKG
+19153 INFO: Building PKG because PKG-00.toc is non existent
+19153 INFO: Building PKG (CArchive) BB YT Downloader.pkg
+19196 INFO: Building PKG (CArchive) BB YT Downloader.pkg completed successfully.
+19198 INFO: Bootloader /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/bootloader/Darwin-64bit/runw
+19198 INFO: checking EXE
+19198 INFO: Building EXE because EXE-00.toc is non existent
+19198 INFO: Building EXE from EXE-00.toc
+19198 INFO: Copying bootloader EXE to /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/build/BB YT Downloader/BB YT Downloader
+19200 INFO: Converting EXE to target arch (arm64)
+21412 INFO: Removing signature(s) from EXE
+21445 INFO: Modifying Mach-O image UUID(s) in EXE
+21458 INFO: Appending PKG archive to EXE
+21467 INFO: Fixing EXE headers for code signing
+21485 INFO: Rewriting the executable's macOS SDK version (26.2.0) to match the SDK version of the Python library (12.1.0) in order to avoid inconsistent behavior and potential UI issues in the frozen application.
+21487 INFO: Re-signing the EXE
+21529 INFO: Building EXE from EXE-00.toc completed successfully.
+21621 INFO: checking COLLECT
+21621 INFO: Building COLLECT because COLLECT-00.toc is non existent
+21621 INFO: Building COLLECT COLLECT-00.toc
+29234 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+29339 INFO: checking BUNDLE
+29339 INFO: Building BUNDLE because BUNDLE-00.toc is non existent
+29339 INFO: Building BUNDLE BUNDLE-00.toc
+35009 INFO: Signing the BUNDLE...
+35456 INFO: Building BUNDLE BUNDLE-00.toc completed successfully.
+35478 INFO: Build complete! The results are available in: /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist
+Adding imports: ['yt_dlp.compat._legacy', 'yt_dlp.compat._deprecated', 'yt_dlp.utils._legacy', 'yt_dlp.utils._deprecated', 'Cryptodome', 'mutagen', 'brotli', 'certifi', 'secretstorage', 'curl_cffi']

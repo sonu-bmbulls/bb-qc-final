@@ -1,0 +1,102 @@
+2026-12-23 08:23:35 --- BB YT Downloader 1.0.0 starting; bin=/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin
+2026-12-23 08:24:10 encoder h264_videotoolbox
+2026-12-23 08:24:11 engine 2026.12.12 latest sha 64dc23fcd183 have 
+2026-12-23 08:24:15 info failed https://www.youtube.com/watch?v=jNQXAC9IVRw ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+2026-12-23 08:24:17 info failed https://www.youtube.com/watch?v=aqz-KE-bpKQ ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+2026-12-23 08:24:17 run /Library/Frameworks/Python.framework/Versions/3.12/bin/python /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin/deno https://www.youtube.com/watch?v=jNQXAC9IVRw --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin -P /Users/runner/work/_temp/dl-src -o %(title).120B%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height=720][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=720][vcodec^=avc1]+ba/bv*[height=720]+ba[acodec^=mp4a]/bv*[height=720]+ba/bv*[height<=720]+ba/b[height<=720]/b -S res:720,fps --merge-output-format mp4
+2026-12-23 08:24:19 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:24:19 job failed Traceback (most recent call last):
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:24:19 run /Library/Frameworks/Python.framework/Versions/3.12/bin/python /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin -P /Users/runner/work/_temp/dl-src -o %(title).120B [1.00-1.10]%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height=1080][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=1080][vcodec^=avc1]+ba/bv*[height=1080]+ba[acodec^=mp4a]/bv*[height=1080]+ba/bv*[height<=1080]+ba/b[height<=1080]/b -S res:1080,fps --merge-output-format mp4 --download-sections *60.0-70.0 --force-keyframes-at-cuts
+2026-12-23 08:24:21 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:24:21 job failed Traceback (most recent call last):
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:24:21 run /Library/Frameworks/Python.framework/Versions/3.12/bin/python /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin -P /Users/runner/work/_temp/dl-src -o %(title).120B [1.00-1.10]%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height<=1080]+ba/b[height<=1080]/b -S res:1080,fps --merge-output-format mp4 --download-sections *60.0-70.0 --force-keyframes-at-cuts
+2026-12-23 08:24:24 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:24:24 job failed Traceback (most recent call last):
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:24:25 run /Library/Frameworks/Python.framework/Versions/3.12/bin/python /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin -P /Users/runner/work/_temp/dl-src -o %(title).120B [1.00-1.10].%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f ba/b -x --audio-format mp3 --audio-quality 320K --download-sections *60.0-70.0
+2026-12-23 08:24:27 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:24:27 job failed Traceback (most recent call last):
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:24:28 run /Library/Frameworks/Python.framework/Versions/3.12/bin/python /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/bin -P /Users/runner/work/_temp/dl-src -o %(title).120B [5.00-5.08]%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height=2160][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=2160][vcodec^=avc1]+ba/bv*[height=2160]+ba[acodec^=mp4a]/bv*[height=2160]+ba/bv*[height<=2160]+ba/b[height<=2160]/b -S res:2160,fps --merge-output-format mp4 --download-sections *300.0-308.0 --force-keyframes-at-cuts
+2026-12-23 08:24:30 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:24:30 job failed Traceback (most recent call last):
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:25:12 --- BB YT Downloader 1.0.0 starting; bin=/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin
+2026-12-23 08:25:13 encoder h264_videotoolbox
+2026-12-23 08:25:14 engine 2026.12.12 latest sha 64dc23fcd183 have 64dc23fcd183
+2026-12-23 08:25:17 info failed https://www.youtube.com/watch?v=jNQXAC9IVRw ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+2026-12-23 08:25:20 info failed https://www.youtube.com/watch?v=aqz-KE-bpKQ ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+2026-12-23 08:25:20 run /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/BB YT Downloader --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin/deno https://www.youtube.com/watch?v=jNQXAC9IVRw --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin -P /Users/runner/work/_temp/dl-app -o %(title).120B%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height=720][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=720][vcodec^=avc1]+ba/bv*[height=720]+ba[acodec^=mp4a]/bv*[height=720]+ba/bv*[height<=720]+ba/b[height<=720]/b -S res:720,fps --merge-output-format mp4
+2026-12-23 08:25:22 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] jNQXAC9IVRw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:25:22 job failed Traceback (most recent call last):
+  File "app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:25:22 run /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/BB YT Downloader --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin -P /Users/runner/work/_temp/dl-app -o %(title).120B [1.00-1.10]%(height& [{}p]|)s.%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f bv*[height=1080][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=1080][vcodec^=avc1]+ba/bv*[height=1080]+ba[acodec^=mp4a]/bv*[height=1080]+ba/bv*[height<=1080]+ba/b[height<=1080]/b -S res:1080,fps --merge-output-format mp4 --download-sections *60.0-70.0 --force-keyframes-at-cuts
+2026-12-23 08:25:25 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:25:25 job failed Traceback (most recent call last):
+  File "app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+
+2026-12-23 08:25:25 run /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/BB YT Downloader --run-yt-dlp --no-colors --no-playlist --encoding utf-8 --js-runtimes deno:/Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin/deno https://www.youtube.com/watch?v=aqz-KE-bpKQ --newline --progress --no-mtime --windows-filenames --ffmpeg-location /Users/runner/work/bb-qc-final/bb-qc-final/desktop/yt-downloader/dist/BB YT Downloader.app/Contents/MacOS/bin -P /Users/runner/work/_temp/dl-app -o %(title).120B [1.00-1.10].%(ext)s --progress-template download:BBP %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s --progress-template postprocess:BBPP %(progress.postprocessor)s|%(progress.status)s --print after_move:BBFILE %(filepath)s -f ba/b -x --audio-format mp3 --audio-quality 320K --download-sections *60.0-70.0
+2026-12-23 08:25:28 yt-dlp failed 1 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+2026-12-23 08:25:28 job failed Traceback (most recent call last):
+  File "app.py", line 517, in _run_job
+    path = _download(url, mode, height, heights, premiere, start, end, folder)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "app.py", line 611, in _download
+    raise RuntimeError(friendly_error(last_error_line(lines)))
+RuntimeError: YouTube is blocking downloads for a little while. Please try again in 10-15 minutes.
+

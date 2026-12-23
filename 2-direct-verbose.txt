@@ -1,0 +1,36 @@
+[debug] Override config: ['-v', '--no-colors', '--no-playlist', '--js-runtimes', 'deno:bin/deno', '--ffmpeg-location', 'bin', '-P', '/Users/runner/work/_temp/dl-direct', '-o', 'direct.%(ext)s', '-f', 'bv*[height=1080][vcodec^=avc1]+ba[acodec^=mp4a]/bv*[height=1080]+ba/bv*[height<=1080]+ba/b', '-S', 'res:1080,fps', '--merge-output-format', 'mp4', '--download-sections', '*60.0-70.0', '--force-keyframes-at-cuts', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ']
+[debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
+[debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (zip)
+[debug] Python 3.12.10 (CPython arm64 64bit) - macOS-26.7.3-arm64-arm-64bit (OpenSSL 3.0.16 11 Feb 2025)
+[debug] exe versions: ffmpeg 9.1-https (setts), ffprobe 9.1-https
+[debug] Optional libraries: certifi-2026.11.20, sqlite3-3.49.1, yt_dlp_ejs-0.9.0
+[debug] JS runtimes: deno-2.9.10
+[debug] Proxy map: {}
+[debug] Request Handlers: urllib
+[debug] Plugin directories: none
+[debug] Loaded 1748 extractors
+[debug] [youtube] [pot] PO Token Providers: none
+[debug] [youtube] [pot] PO Token Cache Providers: memory
+[debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno, node (unavailable), quickjs (unavailable)
+[youtube] Extracting URL: https://www.youtube.com/watch?v=aqz-KE-bpKQ
+[youtube] aqz-KE-bpKQ: Downloading webpage
+[youtube] aqz-KE-bpKQ: Downloading tv samsung client config
+[debug] [youtube] tv_samsung: Forcing "tcl" variant for player e03ac44d
+        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
+[youtube] aqz-KE-bpKQ: Downloading player e03ac44d-tcl
+[youtube] aqz-KE-bpKQ: Downloading tv samsung player API JSON
+[debug] [youtube] aqz-KE-bpKQ: tv_samsung player response playability status: LOGIN_REQUIRED
+[youtube] aqz-KE-bpKQ: Downloading visionos player API JSON
+[debug] [youtube] aqz-KE-bpKQ: visionos player response playability status: LOGIN_REQUIRED
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  File "/Users/runner/Library/Application Support/BB Studio/engine/yt-dlp.zip/yt_dlp/extractor/common.py", line 767, in extract
+    ie_result = self._real_extract(url)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/Library/Application Support/BB Studio/engine/yt-dlp.zip/yt_dlp/extractor/youtube/_video.py", line 4244, in _real_extract
+    self.raise_no_formats(reason, expected=True)
+  File "/Users/runner/Library/Application Support/BB Studio/engine/yt-dlp.zip/yt_dlp/extractor/common.py", line 1274, in raise_no_formats
+    raise ExtractorError(msg, expected=expected, video_id=video_id)
+
+exit code 1
