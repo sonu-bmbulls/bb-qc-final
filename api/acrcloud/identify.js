@@ -19,6 +19,7 @@
 // ═════════════════════════════════════════════════════════════════════════════
 
 import crypto from "crypto";
+import { requireAccess } from "../_lib/access.js";
 
 export const config = {
   runtime: "nodejs",
@@ -37,6 +38,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return send(res, 405, { error: { type: "method_not_allowed", message: "Only POST is supported" } });
   }
+
+  // Team code first — before anything that costs money.
+  if (!requireAccess(req, res)) return;
 
   const clean = (v) => (v || "").trim().replace(/^["']|["']$/g, "");
   // Normalize the host: strip any protocol prefix, trailing slash, or accidental

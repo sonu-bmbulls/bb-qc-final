@@ -10,6 +10,14 @@
 // hits this one path, so a concrete file at the exact route is more reliable.
 // ═════════════════════════════════════════════════════════════════════════════
 
+import { requireAccess } from '../../_lib/access.js';
+
+// Only what QC Check itself asks for is forwarded. Anything else (another model,
+// huge outputs, streaming) is refused, so the key cannot be used as a free
+// general-purpose AI account even by someone who has the team code.
+const ALLOWED_MODELS = new Set(['claude-haiku-4-5', 'claude-sonnet-4-6']);
+const MAX_OUTPUT_TOKENS = 8192;
+
 export const config = {
   runtime: 'nodejs',
   // Vision calls with many frames can take 30–45 seconds on Anthropic's side.
@@ -24,6 +32,21 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({
       error: { type: 'method_not_allowed', message: 'Only POST is supported' },
+    });
+  }
+
+  // ── Team code first — before anything that costs money ──────────────────
+  if (!requireAccess(req, res)) return;
+
+  const body = req.body && typeof req.body === 'object' ? req.body : null;
+  if (!body || !ALLOWED_MODELS.has(body.model) || !Array.isArray(body.messages)) {
+    return res.status(400).json({
+      error: { type: 'invalid_request', message: 'This request is not a QC Check request.' },
+    });
+  }
+  if (body.stream || !(Number(body.max_tokens) > 0) || Number(body.max_tokens) > MAX_OUTPUT_TOKENS) {
+    return res.status(400).json({
+      error: { type: 'invalid_request', message: 'This request is outside the QC Check limits.' },
     });
   }
 
@@ -64,7 +87,7 @@ export default async function handler(req, res) {
         'anthropic-version': '2023-06-01',
         'accept-encoding': 'identity',
       },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify(body),
     });
 
     // Pass status + content-type + body through verbatim so the frontend sees

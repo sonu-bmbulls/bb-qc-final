@@ -12,6 +12,8 @@
 // and can pipe them straight through — no server-side multipart parsing needed.
 // ═════════════════════════════════════════════════════════════════════════════
 
+import { requireAccess } from '../../_lib/access.js';
+
 export const config = {
   runtime: 'nodejs',
   api: { bodyParser: false },
@@ -26,6 +28,9 @@ export default async function handler(req, res) {
       error: { type: 'method_not_allowed', message: 'Only POST is supported' },
     });
   }
+
+  // Team code first — before anything that costs money.
+  if (!requireAccess(req, res)) return;
 
   let apiKey = (process.env.ELEVENLABS_API_KEY || '').trim();
   if ((apiKey.startsWith('"') && apiKey.endsWith('"')) ||
